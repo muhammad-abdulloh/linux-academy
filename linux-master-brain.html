@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux Master Brain — 16 ta Kitobdan Yagona Bilimlar Bazasi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #090e1a; color: #f1f5f9; font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#090e1a]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Linux Master Brain</h1>
+            <p class="text-xs text-slate-400">16 ta zamonaviy kitob (2018–2026) · 6 yo'nalish · O'zbekcha tizimli bilimlar bazasi</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs">
+            <span class="text-slate-400">Progress:</span>
+            <span id="progressText" class="font-mono font-semibold text-emerald-400">0 / 24</span>
+            <div class="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg border border-slate-800 hover:border-rose-500/40 transition flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Tozalash</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + View Switcher -->
+      <div class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-xl">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="Qidirish: systemd, nftables, epoll, strace, podman, eBPF, SELinux..." class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:outline-none rounded-lg pl-9 pr-9 py-2 text-sm text-slate-100 placeholder:text-slate-500" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" aria-label="Qidiruvni tozalash">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <nav id="viewTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:pb-0" aria-label="Bo'limlar">
+          <button type="button" data-view="brain" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Bilimlar Bazasi</button>
+          <button type="button" data-view="commands" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Buyruqlar (<span id="cmdCountBadge">48</span>)</button>
+          <button type="button" data-view="legacy" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Eski vs Yangi</button>
+          <button type="button" data-view="pitfalls" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Xatolar &amp; Cheklist</button>
+          <button type="button" data-view="quiz" class="view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">O'zini Sinash</button>
+        </nav>
+      </div>
+
+      <!-- Domain Filter Pills -->
+      <div id="domainFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <button type="button" data-domain="all" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">Barchasi (6)</button>
+        <button type="button" data-domain="d1" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">1. CLI &amp; Bash</button>
+        <button type="button" data-domain="d2" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">2. SysAdmin &amp; Storage</button>
+        <button type="button" data-domain="d3" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">3. Tarmoq &amp; Himoya</button>
+        <button type="button" data-domain="d4" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">4. Ichki Tuzilish &amp; Yadro</button>
+        <button type="button" data-domain="d5" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">5. DevOps &amp; eBPF</button>
+        <button type="button" data-domain="d6" class="domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition">6. Xavfsizlik &amp; Kali</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div id="mainContainer"></div>
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-semibold text-white mb-2">Progressni tozalaysizmi?</h3>
+      <p class="text-sm text-slate-400 mb-5">Belgilangan barcha o'rganilgan mavzular, cheklistlar va test natijalari noldan boshlanadi.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-3.5 py-1.5 text-sm rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Bekor qilish</button>
+        <button id="confirmResetBtn" type="button" class="px-3.5 py-1.5 text-sm rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium transition">Ha, tozalash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-emerald-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+    <i data-lucide="check" class="w-4 h-4"></i>
+    <span id="toastMsg">Nusxa olindi</span>
+  </div>
+
+<script>
+const BOOKS = {
+  shotts: { name: "Командная строка Linux (Шоттс, 2020)", url: "https://drive.google.com/file/d/1C5kplbc8V5_ziLUYzOeZ7NfIpAD4ABBD/view?usp=drivesdk" },
+  barrett: { name: "Карманный справочник 4E (Барретт, 2025)", url: "https://drive.google.com/file/d/1BWQUwzVRngdH53GliFMCXF9O5jk0TiIE/view?usp=drivesdk" },
+  popov: { name: "Администрирование сетевых ОС (Попов, 2026)", url: "https://drive.google.com/file/d/14-rFVknGaQVtx1UINONIOhd7P8svnM9c/view?usp=drivesdk" },
+  itmo: { name: "ОС Linux и веб-серверы (ИТМО, 2026)", url: "https://drive.google.com/file/d/1IYtte2yttIvZi436JPAYi7kvJu67F7N4/view?usp=drivesdk" },
+  negus: { name: "Библия Linux 10E (Негус, 2022)", url: "https://drive.google.com/file/d/1WXP1VzJw0Oc-49gZsoqwUwWFEPhWIT4T/view?usp=drivesdk" },
+  schroder: { name: "Книга рецептов 2E (Шрёдер, 2022)", url: "https://drive.google.com/file/d/1Ldbr0ZuDK-_DAd9Xs-Yfi3za-Sq1Ugvy/view?usp=drivesdk" },
+  vandenbrink: { name: "Linux для сетевых инженеров (2024)", url: "https://drive.google.com/file/d/1o_kbyhJVnxMSTyEpGzPlTRlJtr9lYH5w/view?usp=drivesdk" },
+  ward: { name: "How Linux Works 3E (Ward, 2021)", url: "https://drive.google.com/file/d/1HyfKL7C5CEar4zR92r4YYPREBvB37aiv/view?usp=drivesdk" },
+  ketov: { name: "Внутреннее устройство Linux 2E (Кетов, 2021)", url: "https://drive.google.com/file/d/1eiARiKOeFYbOhfSzoYc0a2e1gW-vwbtb/view?usp=drivesdk" },
+  kerrisk: { name: "Linux API (Керриск, 2019)", url: "https://drive.google.com/file/d/1ZC-iMOgXq3fN0XvY4zhcgLuZYFZy8LgP/view?usp=drivesdk" },
+  vostokov: { name: "Core Dump Analysis 3E (Vostokov, 2023)", url: "https://drive.google.com/file/d/1vxMbgIrpMuRwAwIi3o_Ck23X2qsNwlDN/view?usp=drivesdk" },
+  pydevops: { name: "Python и DevOps (Гифт и др., 2022)", url: "https://drive.google.com/file/d/1KxV1F811aGEoSxEA2lh7HqA4c0-7tPJ2/view?usp=drivesdk" },
+  bpf: { name: "BPF для мониторинга Linux (2021)", url: "https://drive.google.com/file/d/1RsqUDbajvAq-18PNxvzljsf-9mvfrFMb/view?usp=drivesdk" },
+  k8s: { name: "Контейнеры и Kubernetes (Маркелов, 2019)", url: "https://drive.google.com/file/d/1GSQOW1P4ciXenmY4xq_GJNk1OBzgwVgq/view?usp=drivesdk" },
+  hackers: { name: "Linux Basics for Hackers (2018)", url: "https://drive.google.com/file/d/1b5gURCtMScKZD1DPNxk8wBYcaAXfON-4/view?usp=drivesdk" },
+  kali: { name: "Kali Linux от разработчиков (2019)", url: "https://drive.google.com/file/d/14gcr0N_Zo06qQucenEzXe-fXXHd3ZpOj/view?usp=drivesdk" }
+};
+
+const DOMAINS = {
+  d1: { id: "d1", title: "1. CLI & Bash", color: "emerald", desc: "Qobiq arxitekturasi, oqimlar, kengaytirish, jarayonlar va skripting" },
+  d2: { id: "d2", title: "2. SysAdmin & Storage", color: "sky", desc: "Yuklanish, LVM/RAID/ZFS/LUKS, PAM/ACL/SELinux, Apache/Nginx" },
+  d3: { id: "d3", title: "3. Tarmoq & Himoya", color: "indigo", desc: "iproute2, Netplan, TCP holatlari, nftables, Suricata, Zeek" },
+  d4: { id: "d4", title: "4. Ichki Tuzilish & Yadro", color: "violet", desc: "UEFI→systemd, VFS/inode, syscall'lar, namespaces/cgroups, GDB kresh tahlili" },
+  d5: { id: "d5", title: "5. DevOps & eBPF", color: "amber", desc: "Podman/Buildah/CRI-O, Kubernetes, Python DevOps, eBPF/XDP" },
+  d6: { id: "d6", title: "6. Xavfsizlik & Kali", color: "rose", desc: "Kali arxitekturasi, Capabilities, Seccomp-BPF, SUID/hardening" }
+};
+
+const CONCEPTS = [
+  // D1
+  {
+    id: "c1", domain: "d1", title: "Hamma narsa fayl va Yagona VFS daraxti",
+    summary: "Windows'dagi C:/D: disklari o'rniga Linux barcha disk, terminal, soket va yadro interfeyslarini yagona / ildiz ostiga ulaydi.",
+    details: "Blok qurilmalar (/dev/sda — buferlangan) va belgili qurilmalar (/dev/tty — bufersiz) oddiy fayl kabi ochiladi va o'qiladi. Qattiq havola (hard link) bitta inodeni bo'lishadi va asl fayl o'chsa ham saqlanadi; ramziy havola (symlink) esa alohida inode bo'lib yo'lni saqlaydi.",
+    paths: ["/dev/sda", "/dev/tty", "/dev/null", "/proc/[PID]/fd/"],
+    source: { book: "popov", ref: "2-mavzu; Shotts 4-bob; Schroder 1.5" }
+  },
+  {
+    id: "c2", domain: "d1", title: "Standart oqimlar (0, 1, 2) va Konveyerlar (Pipes)",
+    summary: "Har bir jarayon 3 ta oqim bilan ishlaydi: stdin (0), stdout (1) va stderr (2). Kichik utilitalarni | orqali bog'lash UNIX falsafasining yuragidir.",
+    details: "Chiqishni faylga yo'naltirishda tartib hal qiluvchi: `cmd > out.txt 2>&1` (yoki Bash'da `cmd &> out.txt`). `tee` buyrug'i konveyer o'rtasida oqimni ham ekranga, ham faylga yozadi.",
+    paths: ["/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/null"],
+    source: { book: "shotts", ref: "6-bob; Barrett 1-bob; Popov 4-mavzu" }
+  },
+  {
+    id: "c3", domain: "d1", title: "Bash kengaytirish (Expansion) va Qo'shtirnoq qoidalari",
+    summary: "Buyruq bajarilishidan oldin Bash *, ~, $((...)), {A..Z}, $var va $(...) ni kengaytiradi, keyin probel bo'yicha so'zlarga bo'ladi.",
+    details: "Ikki tirnoq `\"...\"` so'zlarga bo'linish va `*` ni to'xtatadi, lekin `$var` va `$(...)` ishlaydi. Yakka tirnoq `'...'` barcha kengaytirishni o'chiradi. `\"$var\"` ni qo'shtirnoqsiz yozish `rm -rf $dir` kabi xavfli xatolarga olib keladi.",
+    paths: ["~/.bashrc", "/etc/profile", "~/.bash_profile", "/etc/skel"],
+    source: { book: "shotts", ref: "7 va 11-boblar; Popov 4-mavzu" }
+  },
+  {
+    id: "c4", domain: "d1", title: "Jarayon hayot sikli (fork, exec, clone) va IPC",
+    summary: "Jarayonlar fork() + exec() orqali yaratiladi; tugagan bolani ota jarayon qabul qilmasa u zombie'ga aylanadi, otasi o'lsa PID 1 (systemd) ga o'tadi.",
+    details: "Jarayonlararo aloqa (IPC) nomsiz kanallar (`|`), FIFO (`mkfifo`), umumiy xotira, semaforlar va soketlar orqali amalga oshadi. Skriptlarda `trap cleanup SIGINT SIGTERM` va `set -euo pipefail` barqarorlikni ta'minlaydi.",
+    paths: ["/proc/[PID]/status", "/proc/[PID]/cmdline", "/proc/[PID]/limits"],
+    source: { book: "popov", ref: "6-mavzu; Shotts 10 va 36-boblar" }
+  },
+
+  // D2
+  {
+    id: "c5", domain: "d2", title: "Disklarni bo'lish va Saqlash steki (RAID → LUKS → LVM / ZFS)",
+    summary: "/boot, /, /home, /var va /tmp ni ajratish loglar to'lib tizim qotib qolishidan himoya qiladi.",
+    details: "LVM2 disklarni PV → VG → LV qatlamlariga ajratib, jonli hajm o'zgartirish va snapshot beradi. LUKS (`dm-crypt`) blok darajasida shifrlaydi. ZFS va Btrfs esa RAID, snapshot va shifrlashni bitta fayl tizimida birlashtiradi.",
+    paths: ["/etc/fstab", "/proc/mdstat", "/etc/exports"],
+    source: { book: "barrett", ref: "4-bob; Popov 1–2-mavzu; ITMO 5.3 & 6.2" }
+  },
+  {
+    id: "c6", domain: "d2", title: "Ko'p qatlamli kirish nazorati: DAC → ACL → PAM → SELinux",
+    summary: "Oddiy rwx (DAC) yetarli bo'lmaganda POSIX ACL aniq foydalanuvchiga ruxsat beradi, PAM autentifikatsiyani boshqaradi, SELinux esa majburiy izolyatsiya (MAC) qiladi.",
+    details: "PAM 4 ta stekdan (`auth`, `account`, `password`, `session`) iborat. `/etc/sudoers` faqat `visudo` orqali tahrirlanadi. SELinux Type Enforcement orqali hatto buzilgan servisning boshqa fayllarga o'tishini to'sadi.",
+    paths: ["/etc/shadow", "/etc/sudoers", "/etc/pam.d/", "/etc/security/limits.conf"],
+    source: { book: "popov", ref: "3-mavzu; Negus 11, 23–24-boblar" }
+  },
+  {
+    id: "c7", domain: "d2", title: "Apache HTTP va Nginx + PHP-FPM arxitekturasi",
+    summary: "Apache modulli va virtual hostlarga qulay (`sites-available`/`a2ensite`); Nginx esa kam RAM bilan yuqori yuklamali reverse-proxy va PHP-FPM bilan ishlaydi.",
+    details: "Jonli serverda konfiguratsiyani yangilash uchun `restart` emas `systemctl reload` ishlating (ulanishlar uzilmaydi) va oldin har doim `apache2ctl configtest` yoki `nginx -t` bilan sintaksisni tekshiring.",
+    paths: ["/etc/apache2/sites-available/", "/etc/nginx/sites-available/default", "/etc/php/8.1/fpm/pool.d/www.conf"],
+    source: { book: "itmo", ref: "4.1–4.2-boblar; Negus 17-bob" }
+  },
+  {
+    id: "c8", domain: "d2", title: "Paket menejerlari va Tranzaksiyalarni orqaga qaytarish",
+    summary: "Past darajadagi rpm/dpkg alohida paket bilan ishlaydi; dnf/apt esa bog'liqliklarni hal qiladi va `dnf history undo` orqali xato yangilanishni qaytaradi.",
+    details: "Manba koddan (`make install`) o'rnatilgan dasturlar paket bazasida kuzatilmaydi. Zamonaviy tizimlarda universal formatlar (Flatpak, Snap, AppImage) va konteynerlar keng qo'llanadi.",
+    paths: ["/etc/dnf/dnf.conf", "/etc/yum.repos.d/", "/etc/apt/sources.list"],
+    source: { book: "popov", ref: "5-mavzu; Negus 10-bob; Barrett 3-bob" }
+  },
+
+  // D3
+  {
+    id: "c9", domain: "d3", title: "OSI inkapsulyatsiya, L2 ARP/MAC, L3 Routing va MTU",
+    summary: "Trafik L7 → L4 (5-tuple) → L3 (eng uzun prefiks bo'yicha marshrutlash) → L2 (ARP orqali MAC) bo'lib o'tadi.",
+    details: "Standart Ethernet MTU 1500 B (TCP MSS 1460 B), iSCSI/VM uchun jumbo-frame MTU 9000. VPN tunnellarda DF (Don't Fragment) biti yoniq bo'lsa, noto'g'ri MTU paketlarni jim yo'qotadi.",
+    paths: ["/proc/net/dev", "/proc/sys/net/ipv4/neigh/*/gc_stale_time"],
+    source: { book: "vandenbrink", ref: "2–3-boblar; Ward 9-bob" }
+  },
+  {
+    id: "c10", domain: "d3", title: "Zamonaviy tarmoq boshqaruvi: iproute2, nmcli, Netplan",
+    summary: "Tarmoq interfeyslari /dev da faylga ega emas — ular Netlink (iproute2) orqali boshqariladi.",
+    details: "Doimiy sozlamalar uchun eski `/etc/network/interfaces` emas, NetworkManager (`nmcli`), `systemd-networkd` yoki Ubuntu'da YAML asosidagi Netplan (`netplan try` → `netplan apply`) ishlatiladi.",
+    paths: ["/etc/netplan/01-network-manager-all.yaml", "/etc/systemd/network/", "/etc/udev/rules.d/"],
+    source: { book: "vandenbrink", ref: "2–3-boblar; Ward 9.10–9.14" }
+  },
+  {
+    id: "c11", domain: "d3", title: "TCP holat mashinasi va Soket diagnostikasi (ss, lsof)",
+    summary: "SYN → SYN-ACK → ACK orqali ESTABLISHED ga o'tiladi; qotib qolgan SYN_SENT yoki CLOSE_WAIT tarmoq uzilishi yoki yopilmagan soket belgisidir.",
+    details: "`ss -tuap` barcha TCP/UDP soketlarni PID bilan ko'rsatadi, `ss --to` esa firewall timeout muammolarini topish uchun keepalive taymerlarini chiqaradi.",
+    paths: ["/proc/net/tcp", "/proc/net/udp"],
+    source: { book: "vandenbrink", ref: "3-bob; Kerrisk 57.6-bob; Ward 10.5" }
+  },
+  {
+    id: "c12", domain: "d3", title: "nftables Firewall va Chuqur Tarmoq Himoyasi (Suricata, Zeek)",
+    summary: "nftables IPv4 va IPv6 ni bitta `nft` buyrug'ida birlashtiradi, tayyor jadvallarsiz ishlaydi va vmap orqali yuqori tezlik beradi.",
+    details: "Korporativ himoya qatlamlari: `nftables` + SELinux/AppArmor + CIS Benchmarks + markazlashgan Rsyslog/NetFlow (LibreNMS) + Suricata IPS + Zeek metadata tahlili + Cowrie/Portspoof honeypotlari.",
+    paths: ["/etc/nftables.conf", "/etc/suricata/suricata.yaml", "/var/log/kern.log"],
+    source: { book: "vandenbrink", ref: "4–5, 11–14-boblar; ITMO 5.1" }
+  },
+
+  // D4
+  {
+    id: "c13", domain: "d4", title: "Linux yuklanish zanjiri: UEFI → GRUB → Kernel → initramfs → systemd",
+    summary: "GRUB yadro va initramfs ni RAM ga yuklaydi; initramfs disk drayverlarini ochib haqiqiy / ni ulaydi, so'ng PID 1 (systemd) ishga tushadi.",
+    details: "SysVinit'dan farqli, systemd chiziqli skript emas — yo'naltirilgan bog'liqlik grafi (dependency graph) bo'yicha servislarni parallel ishga tushiradi va `udev` hodisalariga jonli javob beradi.",
+    paths: ["/boot/vmlinuz*", "/etc/default/grub", "/etc/systemd/system/", "/lib/systemd/system/"],
+    source: { book: "ward", ref: "5–6-boblar; Ketov 10-bob; Schroder 2-bob" }
+  },
+  {
+    id: "c14", domain: "d4", title: "User Space vs Kernel Space va Syscall mexanizmi",
+    summary: "Linux — modulli monolit yadro. Foydalanuvchi dasturi `glibc` orqali CPU registrlariga syscall raqamini yuklab, kernel rejimiga (Ring 0) o'tadi.",
+    details: "`strace` yadroga qilingan tizim chaqiruvlarini (openat, read, mmap), `ltrace` esa kutubxona funksiyalarini ko'rsatadi. Virtual xotiraning pastki 64 KB qismi NULL pointer xatolarini tutish uchun yopiq (`mmap_min_addr`).",
+    paths: ["/proc/sys/vm/mmap_min_addr", "/proc/meminfo", "/sys/"],
+    source: { book: "kerrisk", ref: "2–3-boblar; Ketov 1-bob; Vostokov 16-b." }
+  },
+  {
+    id: "c15", domain: "d4", title: "Xotira segmentlari, Inodelar va Yuqori unumli epoll I/O",
+    summary: "Jarayon xotirasi Text, Data, Heap (brk/malloc), mmap va Stack segmentlaridan iborat; `epoll` minglab ulanishlarni O(1) yaqin tezlikda kuzatadi.",
+    details: "Fayl bloklari faqat linklar soni 0 ga tushganda VA uni ochiq tutgan jarayon qolmaganda bo'shaydi — o'chirilgan, lekin diskni band qilgan fayllarni `lsof` topadi.",
+    paths: ["/proc/PID/maps", "/proc/locks", "/run/systemd/journal/dev-log"],
+    source: { book: "kerrisk", ref: "6, 45, 59-boblar; Ketov 3–4-boblar" }
+  },
+  {
+    id: "c16", domain: "d4", title: "Core Dump va Yadro Kresh Tahlili (GDB, x64/ARM64)",
+    summary: "Core dump jarayon qulaganda uning ajratilgan user-space xotirasini saqlaydi; `gdb -c core -se bin` orqali stek (bt) va xotira buzilishi tekshiriladi.",
+    details: "Vostokovning 16 diagnostika shabloni: NULL Pointer, Stack Overflow, Heap Corruption, Execution Residue (stekdagi eski izlar), C++ Exception (SIGABRT) va Critical Region. Yadro damplari `crash` utilitasi bilan ochiladi.",
+    paths: ["/proc/sys/kernel/core_pattern"],
+    source: { book: "vostokov", ref: "18–28, 43–73, 615–634-betlar" }
+  },
+
+  // D5
+  {
+    id: "c17", domain: "d5", title: "Konteynerlar ichki mexanizmi: Namespaces, cgroups, SELinux MCS",
+    summary: "Konteyner VM emas — u host yadrosida Namespaces (ko'rinish izolyatsiyasi), cgroups (CPU/RAM kvotasi) va SELinux (container_t) bilan ajratilgan oddiy jarayondir.",
+    details: "Daemon'siz OCI steki: **Podman** (`docker` o'rniga `runc` + `conmon` bilan rootless ishlaydi), **Buildah** (Dockerfile'dan daemon'siz image quradi) va **Skopeo** (image'ni tortmasdan tekshiradi/ko'chiradi).",
+    paths: ["/proc/<PID>/ns", "/sys/fs/cgroup/", "/etc/containers/storage.conf"],
+    source: { book: "k8s", ref: "1–2 va 4-boblar; Ketov 9-bob" }
+  },
+  {
+    id: "c18", domain: "d5", title: "Kubernetes arxitekturasi va Asosiy obyektlar",
+    summary: "Control Plane (etcd, apiserver, scheduler, controller-manager) ishchi tugunlardagi kubelet va kube-proxy ni boshqaradi.",
+    details: "Asosiy obyektlar: Pod (umumiy NET/IPC), Deployment (rolling update), Service (ClusterIP/NodePort/LB), StatefulSet (doimiy nom va disk), DaemonSet (har tugunda 1 pod), ConfigMap/Secret va Helm chartlar.",
+    paths: ["/etc/sysctl.d/k8s.conf", "/etc/systemd/system/kubelet.service.d/10-kubeadm.conf"],
+    source: { book: "k8s", ref: "5–7-boblar; Python & DevOps 12-bob" }
+  },
+  {
+    id: "c19", domain: "d5", title: "Python DevOps avtomatlashtirish, IaC va Infratuzilma testlari",
+    summary: "Shell skriptlar murakkablashganda Python (`subprocess.run(check=True)`, `click`, `pytest` + `Testinfra`) va Terraform/Pulumi barqaror avtomatlashtirish beradi.",
+    details: "Monitoringda pull-model (Prometheus `/metrics`) va push-model (StatsD + Graphite) hamda ELK (Logstash → Elasticsearch → Kibana) qo'llanadi. Har doim avtomatik build va test (`pylint` + `pytest`) bo'lishi shart.",
+    paths: ["conftest.py", "main.tf", "/etc/systemd/system/*.service"],
+    source: { book: "pydevops", ref: "2–10 va 16-boblar" }
+  },
+  {
+    id: "c20", domain: "d5", title: "eBPF Arxitekturasi, Verifier, Xaritalar (Maps) va XDP",
+    summary: "eBPF yadro kodini qayta kompilyatsiya qilmasdan xavfsiz sandbox ichida (BPF Verifier + JIT) yuqori tezlikli kuzatuv va tarmoq filtrlash imkonini beradi.",
+    details: "Kuzatuvda ABI barqarorligi uchun `kprobes` dan ko'ra statik **Tracepoints** va **USDT** afzal. **XDP** esa NIC drayverida `sk_buff` yaratilishidan oldin ishlab, DDoS paketlarini wire-speed tezlikda (`XDP_DROP`) tashlaydi.",
+    paths: ["/sys/fs/bpf", "/proc/sys/net/core/bpf_jit_enable"],
+    source: { book: "bpf", ref: "1–7-boblar" }
+  },
+
+  // D6
+  {
+    id: "c21", domain: "d6", title: "Kali Linux arxitekturasi va Xavfsizlik siyosati",
+    summary: "Kali Debian Testing asosida (`kali-rolling`) qurilgan, 802.11 packet injection yadro patchiga ega va barcha tarmoq servislari standart holatda o'chiq turadi.",
+    details: "Live Forensic Mode tekshirilayotgan disklarni avto-mount qilmaydi (dalillarni buzmaslik uchun). ISO ni ishlatishdan oldin har doim PGP (`gpg --verify`) va `sha256sum -c` bilan tekshirish shart.",
+    paths: ["/etc/apt/sources.list", "/lib/firmware/", "/usr/share/wordlists/metasploit/passwords.lst"],
+    source: { book: "kali", ref: "1–2, 9–11-boblar" }
+  },
+  {
+    id: "c22", domain: "d6", title: "Linux Capabilities va Seccomp-BPF yadro himoyasi",
+    summary: "Xavfli SUID-root o'rniga jarayonga faqat kerakli ruxsat (masalan, 80-port uchun `CAP_NET_BIND_SERVICE`) beriladi va Seccomp-BPF ortiqcha syscall'larni bloklaydi.",
+    details: "Seccomp-BPF har bir tizim chaqiruvini filtrlaydi (`SECCOMP_RET_ALLOW`, `ERRNO`, `LOG`, `KILL_PROCESS`). BPF LSM esa SELinux orqali eBPF obyektlarining o'zini himoya qiladi.",
+    paths: ["include/uapi/linux/capability.h", "include/linux/security.h"],
+    source: { book: "bpf", ref: "8-bob; Kerrisk 39-bob" }
+  },
+  {
+    id: "c23", domain: "d6", title: "Maxsus ruxsat bitlari (SUID/SGID/Sticky) va PrivEsc yuzasi",
+    summary: "SUID (4xxx) faylni egasi (ko'pincha root) huquqi bilan ishga tushiradi — pentesterlar imtiyoz oshirish uchun aynan SUID-root fayllarni qidiradi.",
+    details: "Sticky bit (`1xxx`, masalan `/tmp`) papkada har kim fayl yarata olishi, lekin faqat o'z faylini o'chira olishini ta'minlaydi. `chmod -R a+X` fayllarga emas, faqat kataloglarga `+x` beradi.",
+    paths: ["/tmp", "/etc/passwd", "/etc/shadow"],
+    source: { book: "hackers", ref: "5-bob; Kali Revealed 3-bob" }
+  },
+  {
+    id: "c24", domain: "d6", title: "Tarmoq razvedkasi, DNS tahlili va Snort NIDS sozlash",
+    summary: "Pentest va audit asoslari: `dig` bilan NS/MX yozuvlarini olish, `nmap` NSE skriptlari bilan zaifliklarni tekshirish, `ss -tulpn` bilan ochiq portlarni audit qilish.",
+    details: "`/etc/resolv.conf` va `/etc/hosts` DNS yechimini boshqaradi. Snort (`/etc/snort/snort.conf`) va Suricata tarmoq hujumlarini aniqlash uchun ishlatiladi.",
+    paths: ["/etc/snort/snort.conf", "/etc/resolv.conf", "/etc/hosts", "/etc/environment"],
+    source: { book: "hackers", ref: "2–4-boblar; VandenBrink 3 & 13-boblar" }
+  }
+];
+
+const COMMANDS = [
+  // D1 (10)
+  { domain: "d1", cmd: "ls -lahi /etc", desc: "Fayl turi, ruxsatlar, egasi, o'qilishi oson hajm, yashirin fayllar va inode raqamini ko'rsatadi.", book: "popov", ref: "2-mavzu; Shotts 3-bob" },
+  { domain: "d1", cmd: "type ls && which python3", desc: "Buyruq builtin, alias, funksiya yoki diskdagi qaysi dastur ekanini aniqlaydi.", book: "shotts", ref: "5-bob" },
+  { domain: "d1", cmd: "cmd > out.txt 2>&1   # yoki: cmd &> out.txt", desc: "stdout (1) va stderr (2) oqimlarini bitta faylga yo'naltiradi.", book: "shotts", ref: "6-bob; Barrett 1-bob" },
+  { domain: "d1", cmd: "cmd1 | tee log.txt | cmd2", desc: "Konveyer o'rtasida oqimni ham faylga yozadi, ham keyingi buyruqqa uzatadi.", book: "shotts", ref: "6-bob" },
+  { domain: "d1", cmd: "find ~ -type f -name '*.log' -exec ls -l '{}' +", desc: "Mos fayllarni topib, bitta paketda (\\; dan tezroq) buyruqqa uzatadi.", book: "shotts", ref: "17-bob; Barrett 2-bob" },
+  { domain: "d1", cmd: "grep -rnE 'ERROR|WARN' /var/log/ 2>/dev/null", desc: "Kengaytirilgan regex bilan katalog bo'ylab rekursiv qidiradi, ruxsat xatolarini yashiradi.", book: "shotts", ref: "19-bob; Barrett 2-bob" },
+  { domain: "d1", cmd: "sed -i.bak 's/eski/yangi/g' config.conf", desc: "Faylning .bak nusxasini saqlagan holda ichidagi barcha mos matnlarni almashtiradi.", book: "shotts", ref: "20-bob" },
+  { domain: "d1", cmd: "cut -d':' -f1 /etc/passwd | sort | uniq", desc: "Foydalanuvchilar ro'yxatini ajratib, saralab, takrorlarini olib tashlaydi.", book: "popov", ref: "2-mavzu" },
+  { domain: "d1", cmd: "ln -s /haqiqiy/fayl havola_nomi", desc: "Ramziy havola (symlink) yaratadi (-s siz qattiq havola / hard link bo'ladi).", book: "shotts", ref: "4-bob; Popov 2-mavzu" },
+  { domain: "d1", cmd: "set -euo pipefail; trap cleanup SIGINT SIGTERM", desc: "Bash skriptda xatoda darhol to'xtash va uzilishda tozalash funksiyasini ulash.", book: "shotts", ref: "30 va 36-boblar" },
+
+  // D2 (10)
+  { domain: "d2", cmd: "lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINT", desc: "Barcha blok qurilmalar, fayl tizimi, UUID va ulanish nuqtalarini ko'rsatadi.", book: "schroder", ref: "1.6 va 10.9" },
+  { domain: "d2", cmd: "sudo dd status=progress if=image.iso of=/dev/sdX", desc: "ISO tasvirni USB fleshkaga jarayonni ko'rsatib yozadi (sdX ni lsblk da tekshiring!).", book: "schroder", ref: "1.6; Shotts 15-bob" },
+  { domain: "d2", cmd: "sudo mount -o loop image.iso ~/loopiso", desc: "ISO faylni diskka yozmasdan papka sifatida ochib ko'rish.", book: "schroder", ref: "1.14; Negus 12-bob" },
+  { domain: "d2", cmd: "sudo pvs && sudo vgs && sudo lvs", desc: "LVM2 jismoniy hajmlar, guruhlar va mantiqiy bo'limlar holatini ko'rsatadi.", book: "barrett", ref: "4-bob; Negus 12-bob" },
+  { domain: "d2", cmd: "sudo cryptsetup luksFormat /dev/sdX", desc: "Disk bo'limini LUKS (dm-crypt) bilan blok darajasida shifrlashga tayyorlaydi.", book: "itmo", ref: "5.3-bob; Negus 23-bob" },
+  { domain: "d2", cmd: "sudo usermod -aG sudo username && sudo visudo", desc: "Foydalanuvchini eski guruhlarini o'chirmasdan (-aG) sudo ga qo'shish va sudoers ni xavfsiz tahrirlash.", book: "popov", ref: "3-mavzu; Schroder 5-bob" },
+  { domain: "d2", cmd: "setfacl -m u:ali:rw fayl.txt && getfacl fayl.txt", desc: "Bitta aniq foydalanuvchiga standart rwx dan tashqari ACL ruxsat berish va tekshirish.", book: "popov", ref: "3-mavzu; Negus 11-bob" },
+  { domain: "d2", cmd: "sudo dnf history undo 25 && rpm -V bash", desc: "Muvaffaqiyatsiz paket o'zgarishini orqaga qaytarish va paket yaxlitligini tekshirish.", book: "popov", ref: "5-mavzu" },
+  { domain: "d2", cmd: "sudo apache2ctl configtest && sudo systemctl reload apache2", desc: "Web-server konfiguratsiyasini tekshirib, faol ulanishlarni uzmasdan qayta yuklash.", book: "itmo", ref: "4.1-bob" },
+  { domain: "d2", cmd: "rsync -avz --progress src/ user@host:/dest/", desc: "Ruxsat va sanalarni saqlagan holda SSH orqali faqat o'zgargan fayllarni sinxronlaydi.", book: "shotts", ref: "18-bob; Barrett 4-bob" },
+
+  // D3 (8)
+  { domain: "d3", cmd: "ip -4 addr && ip route show", desc: "IPv4 manzillar, interfeys holati (UP/LOWER_UP), MTU va yadro marshrut jadvalini chiqaradi.", book: "vandenbrink", ref: "2-bob; Ward 9.10" },
+  { domain: "d3", cmd: "sudo nmcli con mod 'Wired 1' ipv4.addresses 192.168.1.20/24 ipv4.method manual && sudo nmcli con up 'Wired 1'", desc: "NetworkManager orqali qayta yuklashdan keyin ham saqlanadigan statik IP o'rnatadi.", book: "vandenbrink", ref: "2-bob" },
+  { domain: "d3", cmd: "sudo netplan try && sudo netplan apply", desc: "Netplan YAML tarmoq sozlamasini xavfsiz sinab ko'rib (tasdiqlanmasa qaytadi), qo'llaydi.", book: "vandenbrink", ref: "3-bob" },
+  { domain: "d3", cmd: "sudo ss -tuap && sudo ss --to", desc: "Barcha TCP/UDP soketlarni PID bilan ko'rsatadi va TCP keepalive taymerlarini chiqaradi.", book: "vandenbrink", ref: "3-bob" },
+  { domain: "d3", cmd: "sudo lsof -iTCP -sTCP:LISTEN -nP", desc: "Tizimda port tinglab turgan barcha servis va jarayonlarni DNS kechikishisiz ko'rsatadi.", book: "ward", ref: "10.5.1; VandenBrink 3-bob" },
+  { domain: "d3", cmd: "iptables-translate -A INPUT -p tcp --dport 22 -j ACCEPT", desc: "Eski iptables qoidasini zamonaviy nftables (`nft`) sintaksisiga o'giradi.", book: "vandenbrink", ref: "4-bob" },
+  { domain: "d3", cmd: "sudo nft list ruleset", desc: "Faol nftables firewall jadvallari, zanjirlari va paket hisoblagichlarini chiqaradi.", book: "vandenbrink", ref: "4-bob" },
+  { domain: "d3", cmd: "sudo tcpdump -i eth0 -nn port 443", desc: "Interfeysdagi jonli L2–L4 tarmoq paketlarini (TCP bayroqlari, MSS, DF) tutib ko'rsatadi.", book: "vandenbrink", ref: "11-bob; Ketov 6.5" },
+
+  // D4 (7)
+  { domain: "d4", cmd: "journalctl -u ssh.service -S -4h -f", desc: "Oxirgi 4 soatdagi ssh servisi loglarini ko'rsatadi va yangi yozuvlarni jonli kuzatadi.", book: "ward", ref: "7.1-bob" },
+  { domain: "d4", cmd: "strace -fe openat,read,write,connect <dastur>", desc: "Dastur va uning bola jarayonlari (-f) yadroga qilgan tizim chaqiruvlarini ko'rsatadi.", book: "ketov", ref: "1.4 va 3.3; Ward 8.3" },
+  { domain: "d4", cmd: "ltrace -x '*time*+fwrite' date", desc: "Dastur chaqirayotgan dinamik kutubxona (libc) funksiyalarini kuzatadi.", book: "ketov", ref: "1.4-bob" },
+  { domain: "d4", cmd: "sudo lsof +L1", desc: "Diskdan o'chirilgan, lekin jarayon tomonidan hali ochiq tutilgan (joy band qilgan) fayllarni topadi.", book: "ketov", ref: "3.2.4; Ward 8.2" },
+  { domain: "d4", cmd: "pidstat -p <PID> -r -d 1", desc: "Aniq jarayonning har soniyadagi CPU (%usr/%sys), RAM (-r) va disk I/O (-d) sarfini kuzatadi.", book: "ward", ref: "8.5.7-bob" },
+  { domain: "d4", cmd: "readelf -l /bin/ls && stat /bin/ls", desc: "ELF binar segmentlari/loaderini va faylning to'liq inode metama'lumotlarini ko'rsatadi.", book: "ketov", ref: "3.2-bob" },
+  { domain: "d4", cmd: "gdb -c core.App0 -se App0 -ex 'bt full'", desc: "Qulagan dastur core-dump'ini simvollar bilan ochib, to'liq chaqiruv stekini chiqaradi.", book: "vostokov", ref: "Ex. 0 (70–73-b.)" },
+
+  // D5 (7)
+  { domain: "d5", cmd: "lsns -p <PID> && sudo nsenter -t <PID> --net ip addr", desc: "Konteyner namespace'larini ko'rish va uning tarmoq namespace'iga kirib IP tekshirish.", book: "k8s", ref: "2-bob (32–33-b.)" },
+  { domain: "d5", cmd: "systemd-cgls && ps auxZ | grep <PID>", desc: "cgroups daraxtini va jarayonning SELinux MCS (`container_t`) kontekstini ko'rsatadi.", book: "k8s", ref: "2-bob (34–35-b.)" },
+  { domain: "d5", cmd: "podman pod create --name p1 && podman run --pod p1 -d httpd", desc: "Docker daemon'isiz Podman yordamida ko'p-konteynerli Pod ishga tushirish.", book: "k8s", ref: "4-bob (74–77-b.)" },
+  { domain: "d5", cmd: "buildah bud -t app:v1 . && skopeo inspect docker://docker.io/library/nginx", desc: "Daemon'siz OCI image qurish va uzoq registry'dagi image'ni tortmasdan tekshirish.", book: "k8s", ref: "4-bob (78–82-b.)" },
+  { domain: "d5", cmd: "kubectl scale deploy/web --replicas=3 && kubectl get pods -o wide", desc: "Kubernetes Deployment nusxalarini masshtablash va podlar qaysi tugunda ekanini ko'rish.", book: "k8s", ref: "6-bob" },
+  { domain: "d5", cmd: "sudo bpftool feature && sudo bpftool prog show", desc: "Yadroning eBPF imkoniyatlarini va hozir yuklangan eBPF dasturlarini ko'rsatadi.", book: "bpf", ref: "5-bob (109–110-b.)" },
+  { domain: "d5", cmd: "sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }'", desc: "Qaysi dastur qancha fayl ochayotganini eBPF tracepoint orqali jonli sanaydi.", book: "bpf", ref: "4–5-boblar" },
+
+  // D6 (6)
+  { domain: "d6", cmd: "gpg --verify SHA256SUMS.gpg SHA256SUMS && sha256sum -c SHA256SUMS", desc: "Yuklab olingan Kali/Linux ISO tasvirning kriptografik haqiqiyligini tasdiqlaydi.", book: "kali", ref: "2-bob (44–45-b.)" },
+  { domain: "d6", cmd: "sudo find / -perm -4000 -type f 2>/dev/null", desc: "Tizimdagi barcha SUID bitiga ega (potensial imtiyoz oshirish nuqtasi) fayllarni topadi.", book: "hackers", ref: "5-bob" },
+  { domain: "d6", cmd: "capsh --caps='cap_net_bind_service+eip' --user=nobody -- -c './app'", desc: "Root/SUID bermasdan, dasturga faqat 1024 dan past portni ochish huquqini beradi.", book: "bpf", ref: "8-bob (186-b.)" },
+  { domain: "d6", cmd: "chmod -R a+X /srv/app && chmod 600 ~/.ssh/id_ed25519", desc: "Faqat kataloglarga +x berish (fayllarni bajariladigan qilmasdan) va SSH kalitni yopish.", book: "kali", ref: "3-bob (77–78-b.)" },
+  { domain: "d6", cmd: "sudo nmap -sV -p 22,80,443,445 --script=ssl-enum-ciphers 192.168.1.0/24", desc: "Servis versiyalari va zaif SSL/TLS shifrlarini NSE skripti bilan tekshirish.", book: "vandenbrink", ref: "3-bob" },
+  { domain: "d6", cmd: "dig target.com NS && dig target.com MX", desc: "Domenning nom serverlari (NS) va pochta serverlari (MX) bo'yicha DNS razvedka.", book: "hackers", ref: "3-bob" }
+];
+
+const LEGACY_VS_MODERN = [
+  { area: "IP va Interfeys", legacy: "ifconfig, route, arp (net-tools)", modern: "ip addr, ip route, ip link (iproute2)", why: "net-tools eskirgan, IPv6/zamonaviy tarmoqni to'liq qo'llamaydi va ko'p distro'larda o'rnatilmagan.", book: "vandenbrink", ref: "2-bob; Ward 9-bob" },
+  { area: "Port va Soketlar", legacy: "netstat -tulpn", modern: "ss -tuap, ss --to, lsof -i", why: "ss ancha tez, Netlink orqali ishlaydi va TCP keepalive/retransmit taymerlarini ko'rsatadi.", book: "vandenbrink", ref: "3-bob" },
+  { area: "Tarmoq konfiguratsiyasi", legacy: "/etc/network/interfaces, ifcfg-*", modern: "nmcli, Netplan YAML, systemd-networkd", why: "Distro'dan mustaqil deklarativ/API boshqaruv va `netplan try` orqali xavfsiz sinov.", book: "vandenbrink", ref: "2–3-boblar; Ward 9.14" },
+  { area: "Host Firewall", legacy: "iptables + ip6tables", modern: "nftables (nft)", why: "IPv4/IPv6 yagona sintaksisda, vmap bilan yuqori tezlik, atomik yangilanish va Ansible uchun qulay.", book: "vandenbrink", ref: "4-bob" },
+  { area: "Init va Servislar", legacy: "SysVinit (/etc/init.d), xinetd", modern: "systemd (unit, target, timer, socket)", why: "Parallel yuklanish, cgroup izolyatsiyasi, uevent reaktivligi va yagona boshqaruv.", book: "ward", ref: "6.1 va 10.4" },
+  { area: "Tizim loglari", legacy: "Yolg'iz syslogd matn fayllari", modern: "systemd-journald (journalctl) + rsyslog", why: "Erta yuklanish loglarini saqlaydi, `_`-prefiksli ishonchli maydonlar bilan filtrlaydi.", book: "ward", ref: "7.1-bob" },
+  { area: "Yuqori yuklamali I/O", legacy: "select() / poll()", modern: "epoll (epoll_create/ctl/wait)", why: "Har chaqiruvda O(n) skanerlash yo'q; minglab ulanishda barqaror tezlik.", book: "kerrisk", ref: "59.2–59.4" },
+  { area: "Imtiyozlar", legacy: "To'liq root (UID 0) / SUID-root", modern: "sudo + Capabilities + Seccomp-BPF + SELinux", why: "Eng kam imtiyoz tamoyili (Least Privilege) — buzilish radiusini keskin qisqartiradi.", book: "bpf", ref: "8-bob; Ketov 2–3-bob" },
+  { area: "Konteyner dvigateli", legacy: "Root huquqli dockerd daemon", modern: "Podman + Buildah + Skopeo (CRI-O)", why: "Yagona nosozlik nuqtasi (daemon) yo'q, rootless rejim va systemd bilan tabiiy integratsiya.", book: "k8s", ref: "4-bob" }
+];
+
+const PITFALLS = [
+  { id: "p1", domain: "d1", severity: "critical", title: "Yo'naltirish tartibi: 2>&1 > file XATO!", text: "stderr ni stdout ga bog'lash har doim fayl yo'naltirishidan KEYIN yozilishi shart: `cmd > out.txt 2>&1` yoki `cmd &> out.txt`.", book: "shotts", ref: "6-bob (92-b.)" },
+  { id: "p2", domain: "d1", severity: "critical", title: "Qo'shtirnoqsiz o'zgaruvchi: rm -rf $dir falokati", text: "Agar `$dir` bo'sh bo'lsa yoki probel saqlasa, noto'g'ri kataloglar o'chib ketadi. Har doim `\"$dir\"` yozing va `[[ -n \"$dir\" && -d \"$dir\" ]]` tekshiring.", book: "shotts", ref: "7 & 30-boblar" },
+  { id: "p3", domain: "d2", severity: "critical", title: "Ulangan (mounted) diskda hech qachon fsck ishlatmang", text: "Faol ulangan bo'limda `fsck` ishga tushirish fayl tizimini buzishi mumkin — avval `umount` qiling.", book: "popov", ref: "2-mavzu (35-b.)" },
+  { id: "p4", domain: "d2", severity: "warn", title: "/boot/grub/grub.cfg ni qo'lda tahrirlamang", text: "Yadro yangilanganda qo'lda qilingan o'zgarishlar o'chib ketadi. `/etc/default/grub` ni o'zgartirib, `update-grub` / `grub2-mkconfig` ishga tushiring.", book: "schroder", ref: "2.4-bob" },
+  { id: "p5", domain: "d2", severity: "warn", title: "/etc/fstab da /dev/sda1 emas, UUID ishlating", text: "Yangi disk yoki USB ulanganda `/dev/sdX` tartibi o'zgarib tizim yuklanmay qolishi mumkin. `blkid` orqali UUID oling.", book: "shotts", ref: "15-bob; Popov 2-mavzu" },
+  { id: "p6", domain: "d2", severity: "critical", title: "PAM va /etc/sudoers ni tahrirlashda bloklanib qolish", text: "PAM faylidagi bitta xato hatto root'ni ham bloklaydi — o'zgartirish paytida doim zaxira root sessiyasini ochiq tuting va `visudo` ishlating.", book: "popov", ref: "3-mavzu (43–44-b.)" },
+  { id: "p7", domain: "d2", severity: "info", title: "Jonli web-serverda restart emas, reload ishlating", text: "Apache/Nginx konfiguratsiyasini o'zgartirgach `configtest` qiling va faol mijozlarni uzmaslik uchun `systemctl reload` bering.", book: "itmo", ref: "4.1-bob" },
+  { id: "p8", domain: "d3", severity: "critical", title: "iptables va nftables ni bir vaqtda ishlatmang", text: "Ikki xil qoidalar bazasi birga ishlasa tarmoq diagnostikasi chalkashadi. `iptables-translate` bilan o'tkazib, eskisini tozalang.", book: "vandenbrink", ref: "4-bob" },
+  { id: "p9", domain: "d3", severity: "critical", title: "SSH orqali o'tirgan shoxingizni arralamang", text: "Firewall default siyosatini `DROP` qilishdan oldin o'z boshqaruv IP/subnetingizga ruxsat bering; Netplan'da `netplan try` ishlating.", book: "vandenbrink", ref: "2 & 4-boblar" },
+  { id: "p10", domain: "d4", severity: "info", title: "Production dasturlarning debug simvollarini saqlang", text: "Simvol fayllarisiz GDB `bt` faqat xom hex manzillarni ko'rsatadi va kresh sababini topish qiyinlashadi.", book: "vostokov", ref: "22–25-betlar" },
+  { id: "p11", domain: "d5", severity: "warn", title: "eBPF kuzatuvida kprobes o'rniga Tracepoints ishlating", text: "Yadro versiyasi yangilanganda ichki funksiya nomlari (`kprobes`) o'zgarishi mumkin; statik Tracepoints va USDT esa barqaror ABI beradi.", book: "bpf", ref: "4-bob" },
+  { id: "p12", domain: "d5", severity: "warn", title: "Kubernetes Secret avtomatik shifrlangan emas", text: "Secret'lar faqat Base64 kodlangan bo'ladi — `etcd` encryption-at-rest yoqilmasa ochiq saqlanadi; parollarni hech qachon image ichiga yozmang.", book: "k8s", ref: "6-bob" },
+  { id: "p13", domain: "d6", severity: "critical", title: "Kundalik ishda (brauzer, Wireshark) root bo'lib o'tirmang", text: "Oddiy foydalanuvchi bilan ishlang, kerakli paytda `sudo` yoki aniq Capabilities ishlating.", book: "hackers", ref: "1-bob; BPF 8-bob" },
+  { id: "p14", domain: "d6", severity: "info", title: "Keraksiz servislarni o'chiring va `ss -tulpn` bilan audit qiling", text: "Hujum yuzasini kamaytirish uchun faqat zarur portlarni ochiq qoldiring va `journalctl` / `strace` bilan muntazam tekshiring.", book: "kali", ref: "1 & 3-boblar" }
+];
+
+const QUIZ_CARDS = [
+  { id: "q1", domain: "d1", q: "`cmd 2>&1 > out.txt` va `cmd > out.txt 2>&1` o'rtasida qanday farq bor?", a: "Birinchisida stderr avval ekranga bog'lanib qoladi va faylga tushmaydi. To'g'risi — `cmd > out.txt 2>&1` (yoki Bash'da `cmd &> out.txt`).", book: "shotts", ref: "6-bob" },
+  { id: "q2", domain: "d1", q: "Nega fayl o'chirilgandan keyin ham `df -h` disk bo'shaganini ko'rsatmasligi mumkin? Uni qanday topasiz?", a: "Chunki biror jarayon o'sha faylning file descriptor'ini hali ochiq tutib turibdi. Uni `sudo lsof +L1` bilan topib, jarayonni qayta ishga tushirish kerak.", book: "ketov", ref: "3.2.4-bob" },
+  { id: "q3", domain: "d2", q: "Nima uchun `/etc/fstab` da `/dev/sdb1` o'rniga `UUID=...` yozish tavsiya etiladi?", a: "Yangi disk yoki USB ulanganda kernel `/dev/sdX` nomlarini o'zgartirib yuborishi mumkin; `blkid` beradigan UUID esa doimiy qoladi.", book: "popov", ref: "2-mavzu" },
+  { id: "q4", domain: "d2", q: "GRUB menyusini o'zgartirmoqchisiz. `/boot/grub/grub.cfg` ni tahrirlash to'g'rimi?", a: "Yo'q — u avtomatik generatsiya qilinadi. `/etc/default/grub` yoki `/etc/grub.d/` ni tahrirlab, `update-grub` / `grub2-mkconfig` ishga tushiriladi.", book: "schroder", ref: "2.4-bob" },
+  { id: "q5", domain: "d3", q: "`nftables` ning `iptables` dan 3 ta asosiy ustunligi nimada?", a: "1) IPv4 va IPv6 uchun bitta `nft` vositasi; 2) tayyor jadvallarsiz va `vmap` orqali katta tezlik; 3) atomik yangilanish va Ansible/Terraform bilan oson integratsiya.", book: "vandenbrink", ref: "4-bob" },
+  { id: "q6", domain: "d3", q: "`ss -tuap` da ko'plab ulanishlar `CLOSE_WAIT` holatida qotib qolsa, bu nimani anglatadi?", a: "Uzoq tomon ulanishni yopgan (FIN kelgan), lekin lokal dasturingiz soketni yopmayapti — bu odatda ilova kodidagi bug belgisi.", book: "vandenbrink", ref: "3-bob" },
+  { id: "q7", domain: "d4", q: "Linux yuklanishida `initramfs` ning aniq vazifasi nima?", a: "Yadro yuklangach, haqiqiy ildiz (`/`) diskini ochish uchun kerakli saqlash/RAID/LUKS drayverlarini yuklab beradigan vaqtinchalik RAM fayl tizimi.", book: "ward", ref: "5.2 va 6.7" },
+  { id: "q8", domain: "d4", q: "Yuqori yuklamali tarmoq serverida nima uchun `select()` o'rniga `epoll` ishlatiladi?", a: "`select()` har chaqiruvda barcha file descriptor'larni O(n) skanerlaydi va 1024 chekloviga ega; `epoll` esa faqat tayyor hodisalarni qaytaradi.", book: "kerrisk", ref: "59.4-bob" },
+  { id: "q9", domain: "d5", q: "Konteynerni VM dan ajratib turuvchi 3 ta Linux yadro mexanizmi qaysi?", a: "Namespaces (PID/NET/MNT/IPC/UTS/User izolyatsiyasi), cgroups (CPU/RAM/I/O cheklovlari) va Capabilities/SELinux (imtiyoz chegaralash).", book: "k8s", ref: "1–2-boblar" },
+  { id: "q10", domain: "d5", q: "eBPF'da **XDP** qachon **TC (`cls_bpf`)** dan afzal?", a: "DDoS filtrlash va juda tez L2–L4 kirish (ingress) paket tahlilida, chunki XDP NIC drayverida `sk_buff` yaratilishidan oldin ishlaydi (lekin chiqish/egress uchun TC kerak).", book: "bpf", ref: "6–7-boblar" },
+  { id: "q11", domain: "d6", q: "Dasturga 80-portni ochish uchun SUID-root berish o'rniga zamonaviy xavfsiz yechim nima?", a: "Linux Capabilities (`CAP_NET_BIND_SERVICE`) berish va kerak bo'lsa Seccomp-BPF bilan ortiqcha syscall'larni bloklash.", book: "bpf", ref: "8-bob" },
+  { id: "q12", domain: "d6", q: "Kali Linux'da Live Forensic Mode nima uchun ishlatiladi?", a: "Tekshirilayotgan kompyuter disklarini avtomatik ulamaslik (mount qilmaslik) va swap'ga tegmaslik — raqamli dalillarni o'zgartirmaslik uchun.", book: "kali", ref: "1.4-bob" }
+];
+
+// State with safe localStorage
+const STORAGE_KEY = 'linux_master_brain_v1';
+let state = {
+  view: 'brain',
+  domain: 'all',
+  query: '',
+  mastered: {},
+  checkedPitfalls: {},
+  quizStatus: {}, // id -> 'known' | 'review'
+  revealedQuiz: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.mastered = parsed.mastered || {};
+      state.checkedPitfalls = parsed.checkedPitfalls || {};
+      state.quizStatus = parsed.quizStatus || {};
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      mastered: state.mastered,
+      checkedPitfalls: state.checkedPitfalls,
+      quizStatus: state.quizStatus
+    }));
+  } catch (e) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  const msgEl = document.getElementById('toastMsg');
+  if (!el || !msgEl) return;
+  msgEl.textContent = msg;
+  el.classList.remove('opacity-0', 'translate-y-2');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-2');
+  }, 1800);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Buyruq nusxalandi")).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast("Buyruq nusxalandi");
+  } catch (e) {
+    showToast("Nusxalab bo'lmadi");
+  }
+  document.body.removeChild(ta);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmtText(str) {
+  return escHtml(str)
+    .replace(/`([^`]+)`/g, '<code class="text-emerald-300 bg-slate-950/90 border border-slate-800/80 px-1.5 py-0.5 rounded text-[12px]">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+}
+
+function bookBadge(bookKey, ref) {
+  const b = BOOKS[bookKey];
+  if (!b) return '';
+  return `<a href="${b.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2">
+    <i data-lucide="book-open" class="w-3 h-3 shrink-0"></i>
+    <span>${escHtml(b.name)}${ref ? ' · ' + escHtml(ref) : ''}</span>
+  </a>`;
+}
+
+function domainBadge(domainId) {
+  const d = DOMAINS[domainId];
+  const colorMap = {
+    emerald: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    sky: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+    indigo: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30',
+    violet: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+    amber: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    rose: 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+  };
+  return `<span class="text-[11px] font-medium px-2 py-0.5 rounded border ${colorMap[d.color]}">${escHtml(d.title)}</span>`;
+}
+
+function matchesFilter(itemDomain, searchableText) {
+  if (state.domain !== 'all' && itemDomain && itemDomain !== state.domain) return false;
+  if (!state.query) return true;
+  return searchableText.toLowerCase().includes(state.query.toLowerCase());
+}
+
+function updateHeaderUI() {
+  const total = CONCEPTS.length;
+  const done = Object.values(state.mastered).filter(Boolean).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progressText').textContent = `${done} / ${total} (${pct}%)`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+
+  document.querySelectorAll('.view-tab').forEach(btn => {
+    const active = btn.dataset.view === state.view;
+    btn.className = active
+      ? 'view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+      : 'view-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 border border-transparent';
+  });
+
+  document.querySelectorAll('.domain-pill').forEach(btn => {
+    const active = btn.dataset.domain === state.domain;
+    btn.className = active
+      ? 'domain-pill px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition bg-slate-100 text-slate-950'
+      : 'domain-pill px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800';
+  });
+
+  const clearBtn = document.getElementById('clearSearchBtn');
+  if (state.query) clearBtn.classList.remove('hidden');
+  else clearBtn.classList.add('hidden');
+}
+
+function renderBrainView() {
+  const items = CONCEPTS.filter(c =>
+    matchesFilter(c.domain, `${c.title} ${c.summary} ${c.details} ${c.paths.join(' ')} ${BOOKS[c.source.book].name}`)
+  );
+
+  if (!items.length) {
+    return emptyState("Qidiruv bo'yicha bilim kartasi topilmadi.");
+  }
+
+  return `
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm text-slate-400">Jami <span class="text-slate-100 font-semibold">${items.length}</span> ta tizimli bilim moduli ko'rsatilmoqda. O'rganganingizni belgilab boring.</p>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      ${items.map(c => {
+        const isDone = !!state.mastered[c.id];
+        return `
+          <article class="rounded-xl border ${isDone ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-slate-800 bg-slate-900/60'} p-5 flex flex-col justify-between gap-4 transition hover:border-slate-700">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-2.5">
+                ${domainBadge(c.domain)}
+                <button type="button" data-action="toggle-mastered" data-id="${c.id}" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition ${isDone ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white'}">
+                  <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                  <span>${isDone ? "O'rganildi" : "Belgilash"}</span>
+                </button>
+              </div>
+              <h2 class="text-base font-bold text-white mb-2">${escHtml(c.title)}</h2>
+              <p class="text-sm text-slate-200 mb-2.5 leading-relaxed">${fmtText(c.summary)}</p>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-3">${fmtText(c.details)}</p>
+              <div class="flex flex-wrap gap-1.5 mb-1">
+                ${c.paths.map(p => `<code class="text-[11px] bg-slate-950 border border-slate-800 text-emerald-300 px-2 py-0.5 rounded">${escHtml(p)}</code>`).join('')}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between flex-wrap gap-2">
+              ${bookBadge(c.source.book, c.source.ref)}
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderCommandsView() {
+  const items = COMMANDS.filter(c =>
+    matchesFilter(c.domain, `${c.cmd} ${c.desc} ${BOOKS[c.book].name} ${c.ref}`)
+  );
+  if (!items.length) return emptyState("Mos Linux buyrug'i topilmadi.");
+
+  return `
+    <div class="mb-4 flex items-center justify-between">
+      <p class="text-sm text-slate-400"><span class="text-slate-100 font-semibold">${items.length}</span> ta amaliy buyruq retsepti (nusxalash uchun tugmani bosing).</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      ${items.map((c, idx) => `
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              ${domainBadge(c.domain)}
+              <button type="button" data-action="copy-cmd" data-cmd="${escHtml(c.cmd)}" class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Nusxa</span>
+              </button>
+            </div>
+            <pre class="bg-slate-950 border border-slate-800/90 rounded-lg p-3 text-xs sm:text-[13px] text-emerald-300 overflow-x-auto mb-2.5"><code>${escHtml(c.cmd)}</code></pre>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escHtml(c.desc)}</p>
+          </div>
+          <div class="pt-2.5 border-t border-slate-800/80">
+            ${bookBadge(c.book, c.ref)}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderLegacyView() {
+  const items = LEGACY_VS_MODERN.filter(r =>
+    !state.query || `${r.area} ${r.legacy} ${r.modern} ${r.why}`.toLowerCase().includes(state.query.toLowerCase())
+  );
+  if (!items.length) return emptyState("Mos solishtirma topilmadi.");
+
+  return `
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-white mb-1">Eski vositalar vs Zamonaviy Linux standartlari</h2>
+      <p class="text-sm text-slate-400">Eski kitoblarda uchraydigan, lekin zamonaviy Linux'da (2021–2026) almashtirilgan 9 ta asosiy texnologiya.</p>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-800 text-xs font-mono text-slate-400 bg-slate-950/70">
+            <th class="py-3 px-4">Yo'nalish</th>
+            <th class="py-3 px-4">Eski (Legacy)</th>
+            <th class="py-3 px-4">Zamonaviy (Ishlating)</th>
+            <th class="py-3 px-4">Nega o'tildi &amp; Manba</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/80">
+          ${items.map(r => `
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-3.5 px-4 font-semibold text-white align-top whitespace-nowrap">${escHtml(r.area)}</td>
+              <td class="py-3.5 px-4 align-top"><code class="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded">${escHtml(r.legacy)}</code></td>
+              <td class="py-3.5 px-4 align-top"><code class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">${escHtml(r.modern)}</code></td>
+              <td class="py-3.5 px-4 align-top text-xs sm:text-sm text-slate-300">
+                <p class="mb-1.5">${fmtText(r.why)}</p>
+                ${bookBadge(r.book, r.ref)}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderPitfallsView() {
+  const items = PITFALLS.filter(p =>
+    matchesFilter(p.domain, `${p.title} ${p.text} ${BOOKS[p.book].name}`)
+  );
+  if (!items.length) return emptyState("Mos ogohlantirish topilmadi.");
+
+  const sevStyle = {
+    critical: { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', label: 'Jiddiy xavf' },
+    warn: { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', label: 'Ogohlantirish' },
+    info: { badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', label: 'Best Practice' }
+  };
+
+  return `
+    <div class="mb-4">
+      <h2 class="text-lg font-bold text-white mb-1">Kitoblardagi eng muhim xatolar va Xavfsizlik cheklisti</h2>
+      <p class="text-sm text-slate-400">Real serverlarda tizimni buzish yoki bloklanib qolishdan saqlaydigan 14 ta qoida.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      ${items.map(p => {
+        const checked = !!state.checkedPitfalls[p.id];
+        const s = sevStyle[p.severity];
+        return `
+          <div class="rounded-xl border ${checked ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-slate-800 bg-slate-900/60'} p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${s.badge}">${s.label}</span>
+                  ${domainBadge(p.domain)}
+                </div>
+                <button type="button" data-action="toggle-pitfall" data-id="${p.id}" class="text-xs px-2.5 py-1 rounded-md border transition ${checked ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'}">
+                  ${checked ? "Eslab qoldim" : "Belgilash"}
+                </button>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white mb-1.5">${escHtml(p.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${fmtText(p.text)}</p>
+            </div>
+            <div class="pt-2.5 border-t border-slate-800/80">
+              ${bookBadge(p.book, p.ref)}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderQuizView() {
+  const items = QUIZ_CARDS.filter(q =>
+    matchesFilter(q.domain, `${q.q} ${q.a}`)
+  );
+  if (!items.length) return emptyState("Mos savol topilmadi.");
+
+  const knownCount = Object.values(state.quizStatus).filter(v => v === 'known').length;
+  const reviewCount = Object.values(state.quizStatus).filter(v => v === 'review').length;
+
+  return `
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-white">Interaktiv o'zini sinash (12 ta real ssenariy)</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Avval o'zingiz javob bering, keyin javobni ochib bilimingizni baholang.</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Bilaman: ${knownCount}</span>
+        <span class="px-2.5 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Qaytarish: ${reviewCount}</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${items.map((q, i) => {
+        const revealed = !!state.revealedQuiz[q.id];
+        const status = state.quizStatus[q.id];
+        return `
+          <div class="rounded-xl border ${status === 'known' ? 'border-emerald-500/40' : status === 'review' ? 'border-amber-500/40' : 'border-slate-800'} bg-slate-900/60 p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                ${domainBadge(q.domain)}
+                <span class="text-xs font-mono text-slate-500">#${i + 1}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-white leading-snug mb-3">${fmtText(q.q)}</h3>
+              ${revealed ? `
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed mb-3">
+                  <p class="mb-2">${fmtText(q.a)}</p>
+                  ${bookBadge(q.book, q.ref)}
+                </div>
+              ` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <button type="button" data-action="toggle-reveal" data-id="${q.id}" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                ${revealed ? "Javobni yashirish" : "Javobni ko'rish"}
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="rate-quiz" data-id="${q.id}" data-val="known" class="text-xs px-2.5 py-1.5 rounded-lg border transition ${status === 'known' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-emerald-300'}">Bilaman</button>
+                <button type="button" data-action="rate-quiz" data-id="${q.id}" data-val="review" class="text-xs px-2.5 py-1.5 rounded-lg border transition ${status === 'review' ? 'bg-amber-600 border-amber-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-amber-300'}">Qaytarish</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function emptyState(msg) {
+  return `
+    <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-10 text-center">
+      <p class="text-sm text-slate-400 mb-3">${escHtml(msg)}</p>
+      <button type="button" data-action="clear-filters" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Filtrlarni tozalash</button>
+    </div>
+  `;
+}
+
+function render() {
+  updateHeaderUI();
+  const container = document.getElementById('mainContainer');
+  if (state.view === 'brain') container.innerHTML = renderBrainView();
+  else if (state.view === 'commands') container.innerHTML = renderCommandsView();
+  else if (state.view === 'legacy') container.innerHTML = renderLegacyView();
+  else if (state.view === 'pitfalls') container.innerHTML = renderPitfallsView();
+  else if (state.view === 'quiz') container.innerHTML = renderQuizView();
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+// Event Listeners
+document.getElementById('viewTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.view-tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('domainFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.domain-pill');
+  if (!btn) return;
+  state.domain = btn.dataset.domain;
+  render();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.query = e.target.value.trim();
+  render();
+});
+
+document.getElementById('clearSearchBtn').addEventListener('click', () => {
+  state.query = '';
+  document.getElementById('searchInput').value = '';
+  render();
+});
+
+document.getElementById('mainContainer').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+
+  if (action === 'toggle-mastered') {
+    state.mastered[id] = !state.mastered[id];
+    saveState();
+    render();
+  } else if (action === 'copy-cmd') {
+    copyText(btn.dataset.cmd || '');
+  } else if (action === 'toggle-pitfall') {
+    state.checkedPitfalls[id] = !state.checkedPitfalls[id];
+    saveState();
+    render();
+  } else if (action === 'toggle-reveal') {
+    state.revealedQuiz[id] = !state.revealedQuiz[id];
+    render();
+  } else if (action === 'rate-quiz') {
+    state.quizStatus[id] = btn.dataset.val;
+    saveState();
+    render();
+  } else if (action === 'clear-filters') {
+    state.domain = 'all';
+    state.query = '';
+    document.getElementById('searchInput').value = '';
+    render();
+  }
+});
+
+// Reset modal
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.remove('hidden');
+});
+document.getElementById('cancelResetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.add('hidden');
+});
+document.getElementById('confirmResetBtn').addEventListener('click', () => {
+  state.mastered = {};
+  state.checkedPitfalls = {};
+  state.quizStatus = {};
+  state.revealedQuiz = {};
+  saveState();
+  document.getElementById('resetModal').classList.add('hidden');
+  showToast("Progress tozalandi");
+  render();
+});
+
+// Init
+document.getElementById('cmdCountBadge').textContent = String(COMMANDS.length);
+loadState();
+render();
+</script>
+</body>
+</html>

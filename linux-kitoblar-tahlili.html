@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Kitoblar To'plami — 45 ta Kitobning To'liq Ichki Tahlili</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian · Technical library audit & curriculum · Answer-first hero with inline stat strip · 5 sections · Space Grotesk + Plus Jakarta Sans + JetBrains Mono · Crisp white (#FFFFFF) + cobalt (#1D4ED8 / #1E3A8A) + emerald (#047857) + amber (#B45309) · 0px radius · Hero emphasis metrics (45 / 39 / 14) · 2 inline SVG horizontal bar charts + 3 open tables */
+:root {
+  --paper: #FFFFFF;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #047857;
+  --accent-2-text: #065F46;
+  --warn: #B45309;
+  --warn-text: #92400E;
+  --danger-text: #991B1B;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding: 64px clamp(24px, 8vw, 112px) 92px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+h1, h2, h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(36px, 4.2vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  max-width: 24ch;
+  margin-bottom: 18px;
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 68ch;
+  margin-bottom: 36px;
+}
+
+h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-size: 19px;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+p {
+  color: var(--ink2);
+  max-width: 68ch;
+  margin-bottom: 16px;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+.sec {
+  margin-top: 68px;
+  padding-top: 32px;
+  border-top: 1px solid var(--hair);
+}
+
+/* Hero metrics strip — open canvas, hairlines only, 0 cards */
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 36px;
+}
+
+.metric-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(40px, 4.5vw, 58px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.metric-num.accent { color: var(--accent-text); }
+.metric-num.green { color: var(--accent-2-text); }
+.metric-num.warn { color: var(--warn-text); }
+
+.metric-desc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Asymmetric split for verdict + key insights */
+.split {
+  display: grid;
+  grid-template-columns: minmax(220px, 4fr) minmax(300px, 8fr);
+  gap: 24px 48px;
+  align-items: start;
+}
+
+.split-left p {
+  font-size: 15px;
+  color: var(--mute);
+}
+
+/* Open 3-column strip */
+.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px 36px;
+  margin-top: 24px;
+}
+
+.col-item {
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+
+.col-item p {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+/* Figures & SVG charts */
+figure {
+  margin: 36px 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 14px;
+  max-width: 62ch;
+}
+
+figcaption {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* Open tables — max 3, no zebra stripes, crisp hairlines */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+thead th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--mute);
+  padding: 10px 12px 12px 0;
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.tag-ok { color: var(--accent-2-text); font-weight: 600; white-space: nowrap; }
+.tag-mid { color: var(--accent-text); font-weight: 600; white-space: nowrap; }
+.tag-warn { color: var(--warn-text); font-weight: 600; white-space: nowrap; }
+.tag-bad { color: var(--danger-text); font-weight: 600; white-space: nowrap; }
+
+/* Pull quote */
+blockquote {
+  margin: 48px 0;
+  padding-left: 24px;
+  border-left: 3px solid var(--accent);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.38;
+  color: var(--ink);
+  max-width: 48ch;
+}
+
+/* Sources list */
+.sources-list {
+  list-style: none;
+  counter-reset: src;
+  margin-top: 16px;
+}
+
+.sources-list li {
+  counter-increment: src;
+  position: relative;
+  padding-left: 32px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.sources-list li::before {
+  content: counter(src) ".";
+  position: absolute;
+  left: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+@media (max-width: 900px) {
+  .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+  .split { grid-template-columns: 1fr; }
+  .cols-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>45 ta Linux kitobining ichki tahlili: 14 tasi kuchli o'quv dasturi, 13 tasi esa eskirgan yoki chala</h1>
+  <p class="deck">Google Drive'dagi <a href="https://drive.google.com/drive/folders/1aPtz_B6zYpEPUF7Ijh1Jjpc3vC9BSe74" target="_blank" rel="noopener noreferrer">Linux</a> papkasidagi barcha 45 ta noyob kitob fayl nomiga emas, haqiqiy ichki mundarijasi, sahifa soni va nashr yiliga qarab skanerlandi. 39 ta kitobning ichki matni to'liq o'qildi; 6 ta yirik fayl esa OCR qatlamisiz skanerlangan rasm-PDF ekani aniqlandi.</p>
+</header>
+
+<div class="hero-metrics">
+  <div>
+    <div class="metric-num">45</div>
+    <div class="metric-desc">Takroriy nashrlar chiqarib tashlangandan keyingi noyob kitoblar soni</div>
+  </div>
+  <div>
+    <div class="metric-num accent">39</div>
+    <div class="metric-desc">Ichki matni, boblari va nashr yili to'liq tekshirilgan kitoblar</div>
+  </div>
+  <div>
+    <div class="metric-num green">14</div>
+    <div class="metric-desc">Zamonaviy (2019–2026), ketma-ket o'rganish uchun eng sara yadro kitoblar</div>
+  </div>
+  <div>
+    <div class="metric-num warn">6</div>
+    <div class="metric-desc">Matn qatlami (OCR) yo'q, 40–71 MB lik rasm-skan PDF fayllar</div>
+  </div>
+</div>
+
+<section class="split">
+  <div class="split-left">
+    <h2>Asosiy xulosa</h2>
+    <p>Fayl nomlariga ishonib o'qishni boshlaganingizda, oylab vaqtingiz C tizimli dasturlash, Windows Server yoki 2002-yilgi Kernel 2.4 qo'llanmalariga ketib qolgan bo'lardi.</p>
+  </div>
+  <div>
+    <p>To'plamingiz juda kuchli, lekin bir xil darajada tartibsiz: bir papkada 2025–2026-yillardagi eng zamonaviy Linux, Docker, `nftables` va eBPF darsliklari yonida 1988-yilgi *Юникс и Ксеникс*, 2002-yilgi *Linux-сервер своими руками* va 70% qismi Windows Server 2022 ga bag'ishlangan *Справочник сисадмина* turibdi.</p>
+    <p>Eng muhimi, siz hamma 45 ta kitobni boshidan oxirigacha o'qishingiz shart emas. Haqiqiy ichki boblarni solishtirganda, bor-yo'g'i <strong>14 ta zamonaviy kitob</strong> boshlang'ich terminal buyruqlaridan tortib tarmoq muhandisligi, Linux ichki tuzilishi, DevOps/Kubernetes, eBPF monitoring va kiberxavfsizlikkacha bo'lgan butun yo'lni 100% qoplaydi.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>To'plamning haqiqiy tarkibi va dolzarbligi</h2>
+  <p>Har bir faylning titul sahifasi, chiqish ma'lumotlari va mundarijasi tekshirilgach, 45 ta kitob mavzu va dolzarblik bo'yicha aniq ajraldi. Quyidagi ikki grafik to'plamda qaysi yo'nalishlar kuchli ekani va qancha kitob eskirganini ko'rsatadi.</p>
+
+  <figure>
+    <div class="fig-title">45 ta kitobdan 32 tasi haqiqiy Linux manbasi, 7 tasi Windows, sof nazariya yoki chala parcha</div>
+    <svg viewBox="0 0 680 390" width="100%" role="img" aria-label="45 ta kitobning mavzular bo'yicha taqsimoti">
+      <line x1="250" y1="20" x2="250" y2="355" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="350" y1="20" x2="350" y2="355" stroke="#E2E8F0" stroke-width="1"/>
+      <line x1="450" y1="20" x2="450" y2="355" stroke="#E2E8F0" stroke-width="1"/>
+      <line x1="550" y1="20" x2="550" y2="355" stroke="#E2E8F0" stroke-width="1"/>
+      <line x1="650" y1="20" x2="650" y2="355" stroke="#E2E8F0" stroke-width="1"/>
+
+      <!-- Row 1: Sysadmin & Networking (10) -->
+      <text x="238" y="48" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Administratsiya, server va tarmoq</text>
+      <rect x="250" y="30" width="333" height="28" fill="#1D4ED8"/>
+      <text x="592" y="49" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E3A8A">10 ta</text>
+
+      <!-- Row 2: Internals, Kernel & C API (8) -->
+      <text x="238" y="98" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Ichki tuzilish, yadro va C API</text>
+      <rect x="250" y="80" width="267" height="28" fill="#1D4ED8"/>
+      <text x="526" y="99" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E3A8A">8 ta</text>
+
+      <!-- Row 3: Security & Pentest (6) -->
+      <text x="238" y="148" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Xavfsizlik, Kali va pentest</text>
+      <rect x="250" y="130" width="200" height="28" fill="#047857"/>
+      <text x="459" y="149" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#065F46">6 ta</text>
+
+      <!-- Row 4: CLI & Bash (5) -->
+      <text x="238" y="198" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Terminal (CLI) va Bash skripting</text>
+      <rect x="250" y="180" width="167" height="28" fill="#1D4ED8"/>
+      <text x="426" y="199" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E3A8A">5 ta</text>
+
+      <!-- Row 5: DevOps, K8s & eBPF (3) -->
+      <text x="238" y="248" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">DevOps, konteynerlar va eBPF</text>
+      <rect x="250" y="230" width="100" height="28" fill="#047857"/>
+      <text x="359" y="249" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#065F46">3 ta</text>
+
+      <!-- Row 6: Windows / Pure CS / Excerpt / Historical (7) -->
+      <text x="238" y="298" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#475569">Windows, sof nazariya, 1988, chala</text>
+      <rect x="250" y="280" width="233" height="28" fill="#B45309"/>
+      <text x="492" y="299" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#92400E">7 ta</text>
+
+      <!-- Row 7: Unreadable image-only scans (6) -->
+      <text x="238" y="344" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#475569">OCR'siz rasm-PDF (tekshirilmadi)</text>
+      <rect x="250" y="326" width="200" height="28" fill="#94A3B8"/>
+      <text x="459" y="345" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#475569">6 ta</text>
+
+      <!-- X-axis ticks -->
+      <text x="250" y="376" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">0</text>
+      <text x="350" y="376" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">3</text>
+      <text x="450" y="376" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">6</text>
+      <text x="550" y="376" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">9</text>
+      <text x="650" y="376" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">12</text>
+    </svg>
+    <figcaption>Birlik: noyob kitoblar soni (jami 45 ta). Manba: Google Drive «Linux» papkasidagi PDF fayllarning ichki skaner natijalari.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fig-title">O'qib bo'ladigan 39 ta kitobdan 21 tasi zamonaviy (2019–2026), 10 tasi esa eskirgan yoki Linux'ga oid emas</div>
+    <svg viewBox="0 0 680 260" width="100%" role="img" aria-label="39 ta o'qilgan kitobning dolzarblik darajasi">
+      <line x1="250" y1="20" x2="250" y2="225" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="360" y1="20" x2="360" y2="225" stroke="#E2E8F0" stroke-width="1"/>
+      <line x1="470" y1="20" x2="470" y2="225" stroke="#E2E8F0" stroke-width="1"/>
+      <line x1="580" y1="20" x2="580" y2="225" stroke="#E2E8F0" stroke-width="1"/>
+
+      <!-- Row 1: Modern (21) -->
+      <text x="238" y="50" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Zamonaviy Linux (2019–2026)</text>
+      <rect x="250" y="32" width="346" height="30" fill="#047857"/>
+      <text x="606" y="52" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#065F46">21 ta</text>
+
+      <!-- Row 2: Partially dated / Timeless POSIX (8) -->
+      <text x="238" y="106" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#0F172A">Klassik API / Qisman eskirgan</text>
+      <rect x="250" y="88" width="132" height="30" fill="#1D4ED8"/>
+      <text x="392" y="108" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E3A8A">8 ta</text>
+
+      <!-- Row 3: Outdated Linux/Unix (6) -->
+      <text x="238" y="162" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#475569">Kuchli eskirgan (1988–2013)</text>
+      <rect x="250" y="144" width="99" height="30" fill="#B45309"/>
+      <text x="359" y="164" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#92400E">6 ta</text>
+
+      <!-- Row 4: Non-Linux / Windows / Incomplete (4) -->
+      <text x="238" y="214" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="14" fill="#475569">Windows / Nazariya / Chala</text>
+      <rect x="250" y="196" width="66" height="30" fill="#991B1B"/>
+      <text x="326" y="216" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#991B1B">4 ta</text>
+
+      <text x="250" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">0</text>
+      <text x="360" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">7</text>
+      <text x="470" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">13</text>
+      <text x="580" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">20</text>
+    </svg>
+    <figcaption>Birlik: ichki matni tekshirilgan 39 ta kitob soni (6 ta OCR'siz rasm-PDF kiritilmagan).</figcaption>
+  </figure>
+</section>
+
+<section class="sec">
+  <h2>Nomiga aldanmang: skanerlashda aniqlangan 12 ta kutilmagan topilma</h2>
+  <p>Faqat fayl nomiga qarab xulosa qilganda ko'rinmaydigan, faqat PDF ichini ochib o'qigandagina aniqlangan eng muhim holatlar:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fayl nomi (Drive havolasi)</th>
+          <th>Ichida haqiqatda nima bor?</th>
+          <th>Tavsiya</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1P8C9N6ANMuHKqgG31j4B5b_qCy-C0Y_6/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Самоучитель по Linux.pdf</a></td>
+          <td>Boshlang'ich qo'llanma emas! Haqiqiy nomi — <em>«Программирование в Linux. Самоучитель»</em> (Н. Иванов, 2012, 400 b.): C/C++ da POSIX tizimli dasturlash (`gcc`, `make`, `fork`, `pthreads`, `mmap`, soketlar, `gdb`).</td>
+          <td><span class="tag-mid">4-bosqichga qoldiring</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1R9fNYHxMAyLdy0BFA3ZTr8m07gqiSe1o/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Пентест. Секреты этичного взлома.pdf</a></td>
+          <td>To'liq kitob emas — 160 betli kitobning bor-yo'g'i <strong>40 betli tanishuv parchasi</strong>. 3–12-boblar (trafik tahlili, pivoting, Lateral Movement, persistence) fayldan olib tashlangan.</td>
+          <td><span class="tag-bad">Chala fayl</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1vxMbgIrpMuRwAwIi3o_Ck23X2qsNwlDN/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux анализ памяти и ядра.pdf</a></td>
+          <td>Fayl nomi ruscha, lekin ichidagi kitob <strong>100% ingliz tilida</strong>: <em>Accelerated Linux Core Dump Analysis, 3rd Ed.</em> (Dmitry Vostokov, 2023, 634+ b.) — x64/ARM64 GDB va WinDbg da kresh-damplarni chuqur tahlil qilish.</td>
+          <td><span class="tag-mid">Ekspert daraja (EN)</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1poyHf2o0o1F8ZAgI6zxMNDXz4a-MgZ1L/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Справочник сисадмина.pdf</a></td>
+          <td>608 betli kitobning <strong>~70% qismi Windows Server 2022</strong> (Active Directory, GPO, Backup). Linux'ga oid 30% qismi esa shu nashriyotning <em>Linux на примерах</em> kitobini deyarli takrorlaydi.</td>
+          <td><span class="tag-warn">Asosan Windows</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1kJor1V78lWkLHSPKdSW4EF2simMtgvLm/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">PowerShell для сисадминов [2021]</a></td>
+          <td>Adam Bertram (416 b.) — Windows PowerShell 5.1 bo'yicha qo'llanma. Linux administratsiyasi uchun emas.</td>
+          <td><span class="tag-warn">Linux emas</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1V08tjdyEjQGz1q3hzCOiX2_N0HHVNseA/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Стариченко — Теоретические основы информатики</a></td>
+          <td>401 betli OTM darsligi (2016): Shennon entropiyasi, Tyuring mashinalari, kodlash nazariyasi. Linux haqida birorta bob yo'q.</td>
+          <td><span class="tag-warn">Sof informatika</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1nC00VAfIIRgCva4xMDVqJODHoX9My1GK/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux сервер своими руками.pdf</a></td>
+          <td>2002-yilgi nashr (Колисниченко, 525+ b.): Kernel 2.4, LILO, `ipchains`, dial-up modemlar, Apache 1.3, MySQL 3.23.</td>
+          <td><span class="tag-bad">O'tkazib yuboring</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/15lwL4KGeqU76l0WOaxRaD0xgqXXFErhB/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Юникс и Ксеникс [1988]</a></td>
+          <td>1985/1988-yilgi tarixiy nashr (392 b.). Faqat tarixiy qiziqish uchun.</td>
+          <td><span class="tag-bad">O'tkazib yuboring</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1261U-rvyoxdjAPWQgDZuY75J2EY-9WKH/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Основы веб-хакинга (Жуков, 2011)</a></td>
+          <td>176 betli eski laboratoriya: Damn Vulnerable Linux (kernel 2.6), BackTrack 4, ICQ, MS Access.</td>
+          <td><span class="tag-bad">Eskirgan</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/1-2lDmF92sjv5ToahV465SojXqlK71SaG/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Системное администрирование в Linux</a></td>
+          <td>2007/2010-yilgi nashr (Адельштайн, Любанович, 288 b.). Zamonaviy `systemd`, `nftables`, konteynerlar yo'q.</td>
+          <td><span class="tag-bad">Eskirgan</span></td>
+        </tr>
+        <tr>
+          <td><a href="https://drive.google.com/file/d/11Os8rxnL0JG0kTI0Ptfe09JuDoTeSB2Y/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">prakticheskoe-rukovodstvo-sisadmina.pdf</a></td>
+          <td>2013-yilgi nashr (Кенин, 544 b.): ~60% Windows Server 2008 R2, ~40% Ubuntu 11.10 (`init.d`, `ifconfig`, Nagios).</td>
+          <td><span class="tag-bad">Eskirgan</span></td>
+        </tr>
+        <tr>
+          <td>6 ta yirik OCR'siz rasm-PDF fayl</td>
+          <td><a href="https://drive.google.com/file/d/1703tK46vxUG7zUjbRmuGoUlQSpYdDgDi/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Как освоить совр. Linux</a> (306 b.), <a href="https://drive.google.com/file/d/1cyQy0UwOTb4-TEfpypqEmaClZB6CqZ9i/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Весь Linux</a>, <a href="https://drive.google.com/file/d/13wjei-HhuIZI3F6x2iYpKmJqj6dp9tg5/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Взломы и настройка</a> (265 b.), <a href="https://drive.google.com/file/d/1i52sp6aHI8oZSqzF-dQ5Kq_wxCJBiwMq/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux глазами хакера</a>, <a href="https://drive.google.com/file/d/1O8w8Fxx8bOCH7EZLCLNHGXAlVQEXaX_T/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">От новичка к проф.</a>, <a href="https://drive.google.com/file/d/1ImriQEVQoP_3TMCju7YcS5k2_nZd6Z5-/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Встраиваемые системы</a> — matn qatlami yo'q (40–71 MB).</td>
+          <td><span class="tag-warn">OCR kerak</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Haqiqiy mazmun asosida tuzilgan 6 bosqichli o'quv dasturi</h2>
+  <p>Ichki boblarni solishtirib, bir-birini takrorlamaydigan va eng zamonaviy (2019–2026) vositalarni o'rgatadigan <strong>14 ta asosiy kitobni</strong> ketma-ket tartibladim. Har bir bosqich oldingisining ustiga quriladi.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Bosqich</th>
+          <th>Asosiy kitob (Drive havolasi)</th>
+          <th>Yil / Bet</th>
+          <th>Ichida aniq nimalarni o'rganasiz</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Terminal asoslari</td>
+          <td><a href="https://drive.google.com/file/d/1C5kplbc8V5_ziLUYzOeZ7NfIpAD4ABBD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Командная строка Linux (Шоттс)</a></td>
+          <td class="num">2020 · 544 b.</td>
+          <td>36 bob: Bash, fayl tizimi, huquqlar (`chmod`/`sudo`), jarayonlar, `vi`, paketlar, regex, `find`, `grep`, `sed` va Bash skriptlar.</td>
+        </tr>
+        <tr>
+          <td>1. Tezkor ma'lumotnoma</td>
+          <td><a href="https://drive.google.com/file/d/1BWQUwzVRngdH53GliFMCXF9O5jk0TiIE/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. Карманный справочник. 4 изд. (Барретт)</a></td>
+          <td class="num">2025 · 320 b.</td>
+          <td>Eng yangi (2024/2025) cho'ntak ma'lumotnoma: 200+ buyruq, `snap`/`flatpak`, `mdadm`, LVM, ZFS, `gpg`, `git`, Docker.</td>
+        </tr>
+        <tr>
+          <td>2. Bash va avtomatlashtirish</td>
+          <td><a href="https://drive.google.com/file/d/1tZupB3NRjB3sCDvJKgx2DqXNB69XdrpM/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Программирование на Bash с нуля (Шпигорь)</a></td>
+          <td class="num">2021 · 325 b.</td>
+          <td>Noldan dasturlash mantiqi, o'zgaruvchilar, shartlar, sikllar, funksiyalar va javobli mashqlar.</td>
+        </tr>
+        <tr>
+          <td>2. Chuqur Shell skripting</td>
+          <td><a href="https://drive.google.com/file/d/1X90DYGcMIqSVq14NOeCOUcKEeTTeuMd-/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux Command Line &amp; Shell Scripting Bible (EN)</a></td>
+          <td class="num">2021 · ~1068 b.</td>
+          <td>Chuqur `sed`, `gawk`, fayl deskriptorlari, signallar, `cron`, `zsh`/`dash` va real skript utilitalari.</td>
+        </tr>
+        <tr>
+          <td>3. Amaliy serverlar va lablar</td>
+          <td><a href="https://drive.google.com/file/d/14-rFVknGaQVtx1UINONIOhd7P8svnM9c/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Администрирование сетевых ОС (Попов)</a></td>
+          <td class="num">2026 · 157 b.</td>
+          <td>13 ta zamonaviy laboratoriya: ACL, PAM, `cgroups`, DHCP, DNS, HTTP, FTP, SSH, PostgreSQL va Docker.</td>
+        </tr>
+        <tr>
+          <td>3. Web-server va bulut</td>
+          <td><a href="https://drive.google.com/file/d/1IYtte2yttIvZi436JPAYi7kvJu67F7N4/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">ОС Linux — администрирование и веб-серверы (ИТМО)</a></td>
+          <td class="num">2026 · 121 b.</td>
+          <td>Qisqa amaliy qo'llanma: Apache, Nginx, Suricata IDS, Samba, LUKS shifrlash, bulutli VM va Python/Docker.</td>
+        </tr>
+        <tr>
+          <td>3. Enterprise administratsiya</td>
+          <td><a href="https://drive.google.com/file/d/1WXP1VzJw0Oc-49gZsoqwUwWFEPhWIT4T/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Библия Linux. 10-е изд. (Негус)</a></td>
+          <td class="num">2022 · 928 b.</td>
+          <td>RHCSA/RHCE darajasi: `systemd`, LVM, Cockpit, Apache/SSL, Samba/NFS, SELinux, `firewalld`, Podman, Ansible, Kubernetes.</td>
+        </tr>
+        <tr>
+          <td>3. Kundalik retseptlar</td>
+          <td><a href="https://drive.google.com/file/d/1Ldbr0ZuDK-_DAd9Xs-Yfi3za-Sq1Ugvy/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. Книга рецептов. 2-е изд. (Шрёдер)</a></td>
+          <td class="num">2022 · 592 b.</td>
+          <td>Tayyor amaliy yechimlar: tizimni tiklash, foydalanuvchilar, tarmoq, xavfsizlik va kundalik admin muammolari.</td>
+        </tr>
+        <tr>
+          <td>3. Tarmoq muhandisligi</td>
+          <td><a href="https://drive.google.com/file/d/1o_kbyhJVnxMSTyEpGzPlTRlJtr9lYH5w/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux для сетевых инженеров (Ванденбринк)</a></td>
+          <td class="num">2024 · 496 b.</td>
+          <td>Zamonaviy tarmoq: `iproute2`, `nmcli`, `netplan`, `nftables`, BIND, OpenSSL/ACME, FreeRADIUS, HAProxy, `tcpdump`, Suricata, Zeek.</td>
+        </tr>
+        <tr>
+          <td>4. Linux ichki tuzilishi</td>
+          <td><a href="https://drive.google.com/file/d/1HyfKL7C5CEar4zR92r4YYPREBvB37aiv/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">How Linux Works, 3rd Ed. (Brian Ward, EN)</a> + <a href="https://drive.google.com/file/d/1eiARiKOeFYbOhfSzoYc0a2e1gW-vwbtb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Кетов (2021, RU)</a></td>
+          <td class="num">2021 · 467 / 400 b.</td>
+          <td>Yuklanish (UEFI/GRUB/`initramfs`/`systemd`), `udev`, `strace`/`ltrace`, inodelar, AppArmor/SELinux, namespaces, cgroups, `runc`.</td>
+        </tr>
+        <tr>
+          <td>4. Tizimli API va yadro</td>
+          <td><a href="https://drive.google.com/file/d/1ZC-iMOgXq3fN0XvY4zhcgLuZYFZy8LgP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux API (Керриск)</a> + <a href="https://drive.google.com/file/d/1vxMbgIrpMuRwAwIi3o_Ck23X2qsNwlDN/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Core Dump Analysis (EN)</a></td>
+          <td class="num">2019 · 1248 b. / 2023 · 634+ b.</td>
+          <td>60 bob Linux syscalls (`epoll`, `inotify`, `mmap`, IPC, soketlar) va GDB/WinDbg orqali yadro/xotira kreshlarini tahlil qilish.</td>
+        </tr>
+        <tr>
+          <td>5. DevOps va avtomatlashtirish</td>
+          <td><a href="https://drive.google.com/file/d/1KxV1F811aGEoSxEA2lh7HqA4c0-7tPJ2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Python и DevOps (Гифт и др.)</a></td>
+          <td class="num">2022 · 544 b.</td>
+          <td>Python 3 CLI, `.deb`/RPM paketlash, `systemd`, CI/CD, Prometheus/ELK, Terraform, Docker Compose va Kubernetes.</td>
+        </tr>
+        <tr>
+          <td>5. Chuqur monitoring</td>
+          <td><a href="https://drive.google.com/file/d/1RsqUDbajvAq-18PNxvzljsf-9mvfrFMb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">BPF для мониторинга Linux (Калавера, Фонтана)</a></td>
+          <td class="num">2021 · 208 b.</td>
+          <td>eBPF arxitekturasi, `kprobes`/`uprobes`, `bpftrace`, `bpftool`, XDP (DDoS himoya) va Seccomp/LSM xavfsizligi.</td>
+        </tr>
+        <tr>
+          <td>6. Xavfsizlik va Kali Linux</td>
+          <td><a href="https://drive.google.com/file/d/1b5gURCtMScKZD1DPNxk8wBYcaAXfON-4/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux Basics for Hackers (EN)</a> + <a href="https://drive.google.com/file/d/14gcr0N_Zo06qQucenEzXe-fXXHd3ZpOj/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Kali Linux от разработчиков</a></td>
+          <td class="num">2019 · 320 b.</td>
+          <td>Kali muhitida tarmoq, skripting, xavfsizlik asoslari va Kali'ni professional sozlash/boshqarish.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote>Eng samarali yo'l — hamma 45 ta kitobni qatorasiga o'qish emas, balki Shotts (CLI) → Popov/Negus (SysAdmin) → VandenBrink (Tarmoq) → Ward/Ketov (Ichki tuzilish) → DevOps/eBPF/Kali zanjirida ketma-ket amaliy darslar o'tish.</blockquote>
+</section>
+
+<section class="sec">
+  <h2>Barcha 45 ta noyob kitobning to'liq skanerlangan katalogi</h2>
+  <p>Quyidagi jadvalda papkadagi barcha 45 ta noyob faylning haqiqiy ichki tekshiruv natijalari (muallif, yil, til, sahifa soni va dolzarblik holati) jamlangan.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kitob (Drive havolasi)</th>
+          <th>Muallif · Yil</th>
+          <th>Til / Bet</th>
+          <th>Ichki mazmun va holat</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">01</td><td><a href="https://drive.google.com/file/d/1C5kplbc8V5_ziLUYzOeZ7NfIpAD4ABBD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Командная строка Linux. Полное руководство</a></td><td>У. Шоттс · 2020</td><td class="num">RU · 544</td><td><span class="tag-ok">Zamonaviy</span> — CLI va Bash bo'yicha #1 boshlang'ich darslik (36 bob).</td></tr>
+        <tr><td class="num">02</td><td><a href="https://drive.google.com/file/d/1BWQUwzVRngdH53GliFMCXF9O5jk0TiIE/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. Карманный справочник. 4 изд.</a></td><td>D. Barrett · 2025</td><td class="num">RU · 320</td><td><span class="tag-ok">Eng yangi</span> — 200+ buyruq, Docker, ZFS, flatpak, snap, git.</td></tr>
+        <tr><td class="num">03</td><td><a href="https://drive.google.com/file/d/1tZupB3NRjB3sCDvJKgx2DqXNB69XdrpM/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Программирование на Bash с нуля</a></td><td>И. Шпигорь · 2021</td><td class="num">RU · 325</td><td><span class="tag-ok">Zamonaviy</span> — Noldan dasturlash mantiqi va Bash skriptlar.</td></tr>
+        <tr><td class="num">04</td><td><a href="https://drive.google.com/file/d/1X90DYGcMIqSVq14NOeCOUcKEeTTeuMd-/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux Command Line &amp; Shell Scripting Bible</a></td><td>R. Blum, C. Bresnahan · 2021</td><td class="num">EN · ~1068</td><td><span class="tag-ok">Zamonaviy</span> — Chuqur Bash, `sed`, `gawk`, `zsh`, Git (25 bob).</td></tr>
+        <tr><td class="num">05</td><td><a href="https://drive.google.com/file/d/1qRTnpkE5P6B3Q1pjuI-sbrGxyaQ__NWu/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Сценарии командной оболочки</a></td><td>D. Taylor, B. Perry · 2017</td><td class="num">RU · 416</td><td><span class="tag-mid">Qisman eskirgan</span> — 104 ta tayyor skript (web-API qismlari eski).</td></tr>
+        <tr><td class="num">06</td><td><a href="https://drive.google.com/file/d/14-rFVknGaQVtx1UINONIOhd7P8svnM9c/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Администрирование сетевых ОС</a></td><td>В. С. Попов · 2026</td><td class="num">RU · 157</td><td><span class="tag-ok">Eng yangi</span> — 13 ta amaliy lab: ACL, PAM, cgroups, PostgreSQL, Docker.</td></tr>
+        <tr><td class="num">07</td><td><a href="https://drive.google.com/file/d/1IYtte2yttIvZi436JPAYi7kvJu67F7N4/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">ОС Linux — администрирование и веб-серверы</a></td><td>Ананченко и др. (ИТМО) · 2026</td><td class="num">RU · 121</td><td><span class="tag-ok">Eng yangi</span> — Apache, Nginx, Suricata, Samba, LUKS, bulut VM, Python.</td></tr>
+        <tr><td class="num">08</td><td><a href="https://drive.google.com/file/d/1WXP1VzJw0Oc-49gZsoqwUwWFEPhWIT4T/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Библия Linux. 10-е изд.</a></td><td>К. Негус · 2022</td><td class="num">RU · 928</td><td><span class="tag-ok">Zamonaviy</span> — To'liq RHCSA/RHCE: systemd, SELinux, Podman, Ansible, K8s.</td></tr>
+        <tr><td class="num">09</td><td><a href="https://drive.google.com/file/d/1Ldbr0ZuDK-_DAd9Xs-Yfi3za-Sq1Ugvy/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. Книга рецептов. 2-е изд.</a></td><td>К. Шрёдер · 2022</td><td class="num">RU · 592</td><td><span class="tag-ok">Zamonaviy</span> — Amaliy muammolar uchun tayyor yechimlar to'plami.</td></tr>
+        <tr><td class="num">10</td><td><a href="https://drive.google.com/file/d/1vFD7OVLcjb14pkiDN2Ol7SqzmB1ebac_/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux в действии</a></td><td>Д. Клинтон · 2019</td><td class="num">RU · 416</td><td><span class="tag-ok">Zamonaviy</span> — 12+ real server loyihasi (Nextcloud, OpenVPN, Ansible).</td></tr>
+        <tr><td class="num">11</td><td><a href="https://drive.google.com/file/d/1o_kbyhJVnxMSTyEpGzPlTRlJtr9lYH5w/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux для сетевых инженеров</a></td><td>R. VandenBrink · 2024</td><td class="num">RU · 496</td><td><span class="tag-ok">Zamonaviy</span> — `iproute2`, `nftables`, HAProxy, LibreNMS, Suricata, Zeek.</td></tr>
+        <tr><td class="num">12</td><td><a href="https://drive.google.com/file/d/1SmToyN6eZkoDMsEQ3_cynvtmuGe7eXOD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux на примерах</a></td><td>Д. Колисниченко · 2022</td><td class="num">RU · 320</td><td><span class="tag-ok">Zamonaviy</span> — Ubuntu 21.10/Astra Linux desktop, LVM, systemd, ufw.</td></tr>
+        <tr><td class="num">13</td><td><a href="https://drive.google.com/file/d/1ramlgLvBIraHulqhUsVE2z-roIMnOe2m/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux на практике (Linux Essentials)</a></td><td>C. Bresnahan, R. Blum · 2017</td><td class="num">RU · 384</td><td><span class="tag-mid">Qisman eskirgan</span> — LPI Linux Essentials asoslari (2015 distro misollari).</td></tr>
+        <tr><td class="num">14</td><td><a href="https://drive.google.com/file/d/1OGLqnoENiCg3gk0oRzhnnVTIiXJB_-dc/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux Servers</a></td><td>Paul Cobbaut · 2015</td><td class="num">EN · 266</td><td><span class="tag-mid">Qisman eskirgan</span> — Yaxshi lablar (DNS, DHCP, Samba, SELinux), lekin Debian 7/CentOS 6.</td></tr>
+        <tr><td class="num">15</td><td><a href="https://drive.google.com/file/d/1HyfKL7C5CEar4zR92r4YYPREBvB37aiv/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">How Linux Works (3rd Ed.)</a></td><td>Brian Ward · 2021</td><td class="num">EN · 467</td><td><span class="tag-ok">Zamonaviy</span> — Yadro yuklanishi, `udev`, `systemd`, cgroups, tarmoq arxitekturasi.</td></tr>
+        <tr><td class="num">16</td><td><a href="https://drive.google.com/file/d/1eiARiKOeFYbOhfSzoYc0a2e1gW-vwbtb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Внутреннее устройство Linux. 2-е изд.</a></td><td>Д. В. Кетов · 2021</td><td class="num">RU · 400</td><td><span class="tag-ok">Zamonaviy</span> — `strace`, FUSE, AppArmor/SELinux, Wayland, namespaces, `runc`.</td></tr>
+        <tr><td class="num">17</td><td><a href="https://drive.google.com/file/d/1ZC-iMOgXq3fN0XvY4zhcgLuZYFZy8LgP/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux API. Исчерпывающее руководство</a></td><td>М. Керриск · 2019</td><td class="num">RU · 1248</td><td><span class="tag-ok">Klassik API</span> — 60 bob POSIX/Linux syscalls ensiklopediyasi (EN versiyasi ham bor).</td></tr>
+        <tr><td class="num">18</td><td><a href="https://drive.google.com/file/d/1QQsEmmU3-eV_84_Gie5HwpGVL4t0Fv15/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. Системное программирование. 2-е изд.</a></td><td>Р. Лав · 2014</td><td class="num">RU · 448</td><td><span class="tag-mid">Klassik API</span> — C/C++ da VFS, `epoll`, `mmap`, Pthreads, CFS.</td></tr>
+        <tr><td class="num">19</td><td><a href="https://drive.google.com/file/d/1uAp4niAgXQO5wpl8PMHp0mA4DkF08Vgr/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">UNIX. Профессиональное программирование</a></td><td>У. Стивенс, С. Раго · 2018</td><td class="num">RU · 1065</td><td><span class="tag-mid">Klassik API</span> — APUE 3-nashr: kross-platforma POSIX C standarti.</td></tr>
+        <tr><td class="num">20</td><td><a href="https://drive.google.com/file/d/13IYksntRw6zhxweDjWlMBvdPmCCFS-Vu/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Ядро Linux. Описание процесса разработки</a></td><td>Р. Лав · 2013</td><td class="num">RU · 496</td><td><span class="tag-mid">Qisman eskirgan</span> — Yadro arxitekturasi nazariyasi (2.6 davri, kontseptsiya foydali).</td></tr>
+        <tr><td class="num">21</td><td><a href="https://drive.google.com/file/d/1P8C9N6ANMuHKqgG31j4B5b_qCy-C0Y_6/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Самоучитель по Linux (Программирование в Linux)</a></td><td>Н. Н. Иванов · 2012</td><td class="num">RU · 400</td><td><span class="tag-mid">C/POSIX</span> — Nomiga qaramay, C da tizimli dasturlash (31 bob).</td></tr>
+        <tr><td class="num">22</td><td><a href="https://drive.google.com/file/d/1vxMbgIrpMuRwAwIi3o_Ck23X2qsNwlDN/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux анализ памяти и ядра (Core Dump Analysis)</a></td><td>D. Vostokov · 2023</td><td class="num">EN · 634+</td><td><span class="tag-ok">Zamonaviy</span> — GDB/WinDbg, x64/ARM64 xotira va yadro kresh tahlili.</td></tr>
+        <tr><td class="num">23</td><td><a href="https://drive.google.com/file/d/1KxV1F811aGEoSxEA2lh7HqA4c0-7tPJ2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Python и DevOps: Ключ к автоматизации Linux</a></td><td>Н. Гифт и др. · 2022</td><td class="num">RU · 544</td><td><span class="tag-ok">Zamonaviy</span> — Python CLI, CI/CD, Prometheus/ELK, Terraform, Docker/K8s.</td></tr>
+        <tr><td class="num">24</td><td><a href="https://drive.google.com/file/d/1RsqUDbajvAq-18PNxvzljsf-9mvfrFMb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">BPF для мониторинга Linux</a></td><td>Д. Калавера, Л. Фонтана · 2021</td><td class="num">RU · 208</td><td><span class="tag-ok">Zamonaviy</span> — eBPF, `bpftrace`, `bpftool`, XDP, Seccomp/LSM.</td></tr>
+        <tr><td class="num">25</td><td><a href="https://drive.google.com/file/d/1GSQOW1P4ciXenmY4xq_GJNk1OBzgwVgq/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Введение в технологии контейнеров и Kubernetes</a></td><td>А. Маркелов · 2019</td><td class="num">RU · 194</td><td><span class="tag-mid">Qisman eskirgan</span> — Docker, Podman, Buildah, K8s asoslari (CentOS 7 misollari).</td></tr>
+        <tr><td class="num">26</td><td><a href="https://drive.google.com/file/d/1b5gURCtMScKZD1DPNxk8wBYcaAXfON-4/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux Basics for Hackers</a></td><td>OccupyTheWeb · 2018</td><td class="num">EN · &gt;10MB</td><td><span class="tag-ok">Dolzarb</span> — Kali Linux'da boshlang'ich CLI, tarmoq va xavfsizlik asoslari.</td></tr>
+        <tr><td class="num">27</td><td><a href="https://drive.google.com/file/d/14gcr0N_Zo06qQucenEzXe-fXXHd3ZpOj/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Kali Linux от разработчиков</a></td><td>Р. Херцог и др. · 2019</td><td class="num">RU · 320</td><td><span class="tag-ok">Dolzarb</span> — Kali Linux'ning rasmiy ichki boshqaruv qo'llanmasi.</td></tr>
+        <tr><td class="num">28</td><td><a href="https://drive.google.com/file/d/1-aIgtpXH4f9IHHaNd62rU_DFNXyyWSu0/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Kali Linux. Тестирование на проникновение</a></td><td>Ш. Парасрам и др. · 2020</td><td class="num">RU · 448</td><td><span class="tag-mid">Qisman eskirgan</span> — Nmap, Metasploit, Burp, Aircrack-ng (Kali 2018.2).</td></tr>
+        <tr><td class="num">29</td><td><a href="https://drive.google.com/file/d/1pcjFq0b7mccg2n776NNn9hDDLDwVbNDL/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Хакинг на LINUX</a></td><td>Д. Колисниченко · 2022</td><td class="num">RU · 320</td><td><span class="tag-mid">Qisman eskirgan</span> — PrivEsc, Kali vositalari, Metasploit, Python skriptlar.</td></tr>
+        <tr><td class="num">30</td><td><a href="https://drive.google.com/file/d/1R9fNYHxMAyLdy0BFA3ZTr8m07gqiSe1o/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Пентест. Секреты этичного взлома</a></td><td>Журнал «Хакер» · 2022</td><td class="num">RU · 40</td><td><span class="tag-bad">Chala (parcha)</span> — 160 betli kitobdan faqat 1–2-boblar bor.</td></tr>
+        <tr><td class="num">31</td><td><a href="https://drive.google.com/file/d/1261U-rvyoxdjAPWQgDZuY75J2EY-9WKH/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Основы веб-хакинга: нападение и защита</a></td><td>Ю. В. Жуков · 2011</td><td class="num">RU · 176</td><td><span class="tag-bad">Eskirgan</span> — BackTrack 4, DVL (kernel 2.6), eski PHP/MySQL misollari.</td></tr>
+        <tr><td class="num">32</td><td><a href="https://drive.google.com/file/d/1poyHf2o0o1F8ZAgI6zxMNDXz4a-MgZ1L/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Справочник сисадмина</a></td><td>Левицкий, Матвеев · 2024</td><td class="num">RU · 608</td><td><span class="tag-warn">~70% Windows</span> — Windows Server 2022; Linux qismi #12 ni takrorlaydi.</td></tr>
+        <tr><td class="num">33</td><td><a href="https://drive.google.com/file/d/1kJor1V78lWkLHSPKdSW4EF2simMtgvLm/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">PowerShell для сисадминов</a></td><td>Adam Bertram · 2021</td><td class="num">RU · 416</td><td><span class="tag-warn">Linux emas</span> — Windows PowerShell 5.1 avtomatlashtirish.</td></tr>
+        <tr><td class="num">34</td><td><a href="https://drive.google.com/file/d/1V08tjdyEjQGz1q3hzCOiX2_N0HHVNseA/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Теоретические основы информатики</a></td><td>Б. Е. Стариченко · 2016</td><td class="num">RU · 401</td><td><span class="tag-warn">Linux emas</span> — Sof informatika nazariyasi, algoritmlar, kodlash.</td></tr>
+        <tr><td class="num">35</td><td><a href="https://drive.google.com/file/d/11Os8rxnL0JG0kTI0Ptfe09JuDoTeSB2Y/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Практическое руководство сисадмина</a></td><td>А. М. Кенин · 2013</td><td class="num">RU · 544</td><td><span class="tag-bad">Eskirgan</span> — Windows Server 2008 R2 / Ubuntu 11.10.</td></tr>
+        <tr><td class="num">36</td><td><a href="https://drive.google.com/file/d/11kItG0us_2BeY1a_7YaojVP8lGsi9sYn/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Ubuntu и Debian Linux для продвинутых</a></td><td>Негус, Каэн · 2011</td><td class="num">RU · 354</td><td><span class="tag-bad">Eskirgan</span> — 2008-yilgi original; zamonaviy #08 (Негус 2022) uni almashtiradi.</td></tr>
+        <tr><td class="num">37</td><td><a href="https://drive.google.com/file/d/1-2lDmF92sjv5ToahV465SojXqlK71SaG/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Системное администрирование в Linux</a></td><td>Адельштайн, Любанович · 2010</td><td class="num">RU · 288</td><td><span class="tag-bad">Eskirgan</span> — 2007-yilgi original; eski tizim va vositalar.</td></tr>
+        <tr><td class="num">38</td><td><a href="https://drive.google.com/file/d/1nC00VAfIIRgCva4xMDVqJODHoX9My1GK/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux сервер своими руками</a></td><td>Д. Колисниченко · 2002</td><td class="num">RU · 525+</td><td><span class="tag-bad">Juda eski</span> — Kernel 2.4, LILO, ipchains, dial-up, Apache 1.3.</td></tr>
+        <tr><td class="num">39</td><td><a href="https://drive.google.com/file/d/15lwL4KGeqU76l0WOaxRaD0xgqXXFErhB/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Юникс и Ксеникс</a></td><td>Топхем, Хай Ван Чыонг · 1988</td><td class="num">RU · 392</td><td><span class="tag-bad">Tarixiy</span> — 1985-yilgi UNIX/XENIX qo'llanmasi.</td></tr>
+        <tr><td class="num">40</td><td><a href="https://drive.google.com/file/d/1703tK46vxUG7zUjbRmuGoUlQSpYdDgDi/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Как освоить современный Linux.pdf</a></td><td>Aniqlanmadi</td><td class="num">47.4 MB · 306</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+        <tr><td class="num">41</td><td><a href="https://drive.google.com/file/d/1cyQy0UwOTb4-TEfpypqEmaClZB6CqZ9i/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Весь Linux. Для тех, кто хочет стать профессионалом</a></td><td>Aniqlanmadi</td><td class="num">57.3 MB</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+        <tr><td class="num">42</td><td><a href="https://drive.google.com/file/d/13wjei-HhuIZI3F6x2iYpKmJqj6dp9tg5/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Взломы и настройка Linux.pdf</a></td><td>Aniqlanmadi</td><td class="num">40.5 MB · 265</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+        <tr><td class="num">43</td><td><a href="https://drive.google.com/file/d/1i52sp6aHI8oZSqzF-dQ5Kq_wxCJBiwMq/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux глазами хакера [2019] Михаил Фленов</a></td><td>Aniqlanmadi</td><td class="num">62.4 MB</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+        <tr><td class="num">44</td><td><a href="https://drive.google.com/file/d/1O8w8Fxx8bOCH7EZLCLNHGXAlVQEXaX_T/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Linux. От новичка к профессионалу [2020]</a></td><td>Aniqlanmadi</td><td class="num">71.3 MB</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+        <tr><td class="num">45</td><td><a href="https://drive.google.com/file/d/1ImriQEVQoP_3TMCju7YcS5k2_nZd6Z5-/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Встраиваемые системы на основе Linux [2017]</a></td><td>Aniqlanmadi</td><td class="num">68.9 MB</td><td><span class="tag-warn">OCR'siz skan</span> — Matn qatlami yo'q rasm-PDF.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Sources</h2>
+  <ol class="sources-list">
+    <li>Google Drive asosiy papka: <a href="https://drive.google.com/drive/folders/1aPtz_B6zYpEPUF7Ijh1Jjpc3vC9BSe74" target="_blank" rel="noopener noreferrer">Linux (Kitoblarim/Linux)</a></li>
+    <li>Google Drive ichki papka: <a href="https://drive.google.com/drive/folders/19BvidDB_jsEsf9I41OWsuFUs0fhGzHDS" target="_blank" rel="noopener noreferrer">40 книг по Linux</a></li>
+    <li>Google Drive ichki papka: <a href="https://drive.google.com/drive/folders/1QwtGYcHCqC6BVUIC0N_yb91fEjNmUCpm" target="_blank" rel="noopener noreferrer">Весь Linux</a></li>
+  </ol>
+</section>
+
+</body>
+</html>
